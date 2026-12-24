@@ -5,6 +5,7 @@
 #                   from NABU_ROM, the media from ../ext; see the README)
 #   make test       start the test program: menu, loading over the HCCA,
 #                   keyboard and joystick (checked in the NABU's RAM)
+#   make fdctest    the floppy controller, on a FAT16 card (FAT=fat32: that)
 #
 # The F18A and the YM2149 are VHDL (shared with the ColecoVision core);
 # GHDL turns them into Verilog for Verilator (f18a_core_syn.v,
@@ -66,6 +67,22 @@ $(RTL)/nabu_loader.hex: FORCE
 $(RTL)/nabu_font.hex: $(RTL)/gen_font.py
 	cd $(RTL) && python3 gen_font.py
 
+# The floppy controller's test: a small card, its data checked afterwards
+FAT    ?= fat16
+FDISKS := $(EXT)/NABU_PC_CPM_2.2/images
+tests/FDCTEST.NAB: tests/fdctest.asm
+	cd tests && pasmo fdctest.asm FDCTEST.NAB
+fd_$(FAT).img: tests/FDCTEST.NAB mksd.py $(NABU_ROM)
+	$(PYTHON) mksd.py $@ $(FAT) NABU/NABU.ROM=$(NABU_ROM) NABU/FDCTEST.NAB=tests/FDCTEST.NAB \
+	  NABU/DISKS/ONE.DSK=$(FDISKS)/NABU_CPM22_BOOT.d16.img NABU/DISKS/TWO.DSK=$(FDISKS)/NABU_CPM22_BOOT.s4.img,ro
+# DISKS/, ONE.DSK in drive 1, TWO.DSK in drive 2, up, FDCTEST.NAB
+FDC_KEYS := 700:}}}}|}}}}|2}|<&|
+fdctest: all fd_$(FAT).img
+	mkdir -p out
+	./$(SIM) --warm --sd fd_$(FAT).img --sd-out out/fd_$(FAT).img --ram out/fd_$(FAT).bin --ms 2300 \
+	  --ppm out/fd_$(FAT) --ppm-every 30 --menu-gap 10 --keys '$(FDC_KEYS)'
+	$(PYTHON) tests/fdccheck.py out/fd_$(FAT).bin out/fd_$(FAT).img $(FDISKS)/NABU_CPM22_BOOT.d16.img $(FDISKS)/NABU_CPM22_BOOT.s4.img
+
 # Test media
 tests/test.bin: tests/test.asm
 	cd tests && pasmo test.asm test.bin
@@ -74,24 +91,36 @@ tests/TEST.NAB: tests/test.bin
 
 # The card: NABU/NABU.ROM, NABU/TEST.NAB, the arcade games in NABU/GAMES,
 # cycle 1 in NABU/CYCLE1, Ishkur CP/M (from the Internet Adapter's
-# bundle) in NABU/CPM
+# bundle) in NABU/CPM, its version with floppies as C: and D: in
+# NABU/HYBRID, floppy disk images in NABU/DISKS.  sd16.img: on FAT16.
 GAMES := $(EXT)/dl/NABU_Arcade
 CPMD  := $(EXT)/dl/NABU_Server_Linux_v2.0/cpm
-sd.img: tests/TEST.NAB mksd.py $(NABU_ROM)
+# (the version of July 4, 2023: in the later ones the floppy driver overwrites
+# the interrupt vectors, nf_csva and intvec in their listings)
+ISHKUR := $(EXT)/IshkurCPM_2023-07-04
+sd.img:   SDFAT := fat32 --size-mb 320 --cluster-kb 4
+sd16.img: SDFAT := fat16 --size-mb 320 --cluster-kb 8
+sd.img sd16.img: tests/TEST.NAB mksd.py $(NABU_ROM)
 	rm -f $@
-	$(PYTHON) mksd.py $@ fat32 --size-mb 320 --cluster-kb 4 NABU/NABU.ROM=$(NABU_ROM) NABU/TEST.NAB=tests/TEST.NAB \
+	$(PYTHON) mksd.py $@ $(SDFAT) NABU/NABU.ROM=$(NABU_ROM) NABU/TEST.NAB=tests/TEST.NAB \
 	  $$(test -d $(GAMES) && echo NABU/GAMES/PACMAN.NAB=$(GAMES)/pac-man.nabu \
 	     NABU/GAMES/GALAXIAN.NAB=$(GAMES)/GALAXIAN.nabu NABU/GAMES/NABUTRIS.NAB=$(GAMES)/Nabutris.nabu) \
 	  $$(test -d $(EXT)/cycles/cycle1 && for f in $(EXT)/cycles/cycle1/*.pak; do \
 	       b=$$(basename $$f .pak); echo NABU/CYCLE1/$$b.PAK=$$f; done) \
 	  $$(test -d $(CPMD) && echo NABU/CPM/BOOT.NAB=$(CPMD)/NDSK_BOOT.nabu NABU/CPM/CPM22.SYS=$(CPMD)/cpm22.sys \
-	     NABU/CPM/FONT.GRB=$(CPMD)/FONT.GRB NABU/CPM/NDSK_A.IMG=$(CPMD)/NDSK_A.IMG)
+	     NABU/CPM/FONT.GRB=$(CPMD)/FONT.GRB NABU/CPM/NDSK_A.IMG=$(CPMD)/NDSK_A.IMG) \
+	  $$(test -d $(ISHKUR) && echo NABU/HYBRID/BOOT.NAB=$(ISHKUR)/Nabu_NDSK/NDSK_HYBRID_BOOT.nabu \
+	     NABU/HYBRID/CPM22.SYS=$(ISHKUR)/Nabu_NDSK/NDSK_HYBRID_CPM22.SYS NABU/HYBRID/FONT.GRB=$(ISHKUR)/FONT.GRB \
+	     NABU/HYBRID/NDSK_A.IMG=$(ISHKUR)/Nabu_NDSK/NDSK_DEFAULT.IMG NABU/DISKS/ISHKUR.DSK=$(ISHKUR)/Nabu_FDC/ishkur_fdc_ssdd.img) \
+	  $$(test -d $(FDISKS) && echo NABU/DISKS/CPM200.DSK=$(FDISKS)/NABU_CPM22_BOOT.s4.img \
+	     NABU/DISKS/CPM400.DSK=$(FDISKS)/NABU_CPM22_BOOT.d8.img NABU/DISKS/CPM800.DSK=$(FDISKS)/NABU_CPM22_BOOT.d16.img \
+	     NABU/DISKS/CPM80COL.DSK=$(FDISKS)/NABU_CPM22_80_BOOT.d8.img NABU/DISKS/EMPTY.DSK=$(FDISKS)/NABU_CPM22_EMPTY.s4.img \
+	     NABU/DISKS/WS4.IMG=$(FDISKS)/../extras/WS4_22.d8.img)
 
-# Menu: Enter on [Start the NABU]... the list is: [Start], [Reset], folders
-# (../ CPM/ CYCLE1/ GAMES/), TEST.NAB: down 6 times, Enter.  Then the test
+# Menu: the last entry (End) is TEST.NAB, Enter.  Then the test
 # program echoes keys and the joystick into its RAM.  --warm skips the
 # ROM's self test (seconds).
-TEST_KEYS := 800:}}}}}}|,1800:ab
+TEST_KEYS := 800:&|,1800:ab
 TEST_STICK := 1950:18
 test: all sd.img
 	mkdir -p out
@@ -100,6 +129,6 @@ test: all sd.img
 	python3 tests/check.py out/ram.bin
 
 clean:
-	rm -rf obj_dir obj_tr out ghdlwork $(MEMS) sd.img tests/*.bin tests/TEST.NAB
+	rm -rf obj_dir obj_tr out ghdlwork $(MEMS) *.img tests/*.bin tests/*.NAB
 
-.PHONY: all test clean FORCE
+.PHONY: all test fdctest clean FORCE

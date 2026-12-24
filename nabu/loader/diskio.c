@@ -11,9 +11,7 @@
 #define CMD0    0x40            /* GO_IDLE_STATE */
 #define CMD8    (0x40 + 8)      /* SEND_IF_COND */
 #define CMD16   (0x40 + 16)     /* SET_BLOCKLEN */
-#define CMD12   (0x40 + 12)     /* STOP_TRANSMISSION */
 #define CMD17   (0x40 + 17)     /* READ_SINGLE_BLOCK */
-#define CMD18   (0x40 + 18)     /* READ_MULTIPLE_BLOCK */
 #define CMD24   (0x40 + 24)     /* WRITE_BLOCK */
 #define CMD55   (0x40 + 55)     /* APP_CMD */
 #define CMD58   (0x40 + 58)     /* READ_OCR */
@@ -165,12 +163,6 @@ DSTATUS disk_initialize(void)
 }
 
 /* Send CMD17 and wait for the data token. */
-/* The card takes sector numbers (SDHC), not byte offsets */
-BYTE disk_block_addr(void)
-{
-    return block_addr;
-}
-
 static BYTE start_read(DWORD sector)
 {
     WORD tmr;
@@ -252,44 +244,4 @@ BYTE disk_write_sector(DWORD sector, const BYTE *src)
         ;
     deselect();
     return tmr ? 0 : 3;
-}
-
-/* Read count sectors from sector on into the SRAM (at the forward
- * address), with one multiple-block read.  Returns 0 if it worked. */
-BYTE disk_read_multi(DWORD sector, UINT count)
-{
-    WORD tmr;
-    BYTE r;
-
-    if (!block_addr)
-        sector <<= 9;
-    if (send_cmd(CMD18, sector) != 0) {
-        deselect();
-        return 1;
-    }
-    while (count--) {
-        tmr = 40000U;
-        do {
-            r = xfer(0xFF);
-        } while (r == 0xFF && --tmr);
-        if (r != 0xFE) {
-            deselect();
-            return 2;
-        }
-        forward(512, 0);
-        forward(2, 1);                  /* CRC */
-    }
-    /* stop: CMD12, a stuff byte, R1, then busy until the card is ready */
-    xfer(CMD12);
-    xfer(0); xfer(0); xfer(0); xfer(0);
-    xfer(0x61);
-    xfer(0xFF);
-    tmr = 10;
-    while ((xfer(0xFF) & 0x80) && --tmr)
-        ;
-    tmr = 60000U;
-    while (xfer(0xFF) == 0 && --tmr)
-        ;
-    deselect();
-    return 0;
 }

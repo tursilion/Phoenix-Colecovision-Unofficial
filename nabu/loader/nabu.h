@@ -29,6 +29,20 @@
 #define AD_JOY1       IO(0x8814)  /* R: left, down, right, up, fire */
 #define AD_JOY2       IO(0x8815)
 #define AD_ROM8K      IO(0x8816)  /* W: bit0 the ROM is 8K */
+/* The floppy controller (fdc.c) */
+#define AD_FDC_STAT   IO(0x8818)  /* R: FDC_*; W: transfer length low */
+#define AD_FDC_LEN_LO IO(0x8818)
+#define AD_FDC_LEN_HI IO(0x8819)
+#define AD_FDC_CMD    IO(0x8819)  /* R: the command (reading takes it) */
+#define AD_FDC_TRACK  IO(0x881A)
+#define AD_FDC_SECTOR IO(0x881B)
+#define AD_FDC_DATA   IO(0x881C)
+#define AD_FDC_SELECT IO(0x881D)  /* R: port CF */
+#define AD_FDC_LINES  IO(0x881D)  /* W: disk in, track 0, write protect; 2 bits each */
+#define AD_FDC_BUF    IO(0x881E)  /* the buffer's next byte */
+#define AD_FDC_START  IO(0x881F)  /* W: start a transfer, bit0 1 = from the NABU */
+#define AD_FDC_END    IO(0x8820)  /* W: the command's status; bit0 type I */
+#define AD_FDC_REWIND IO(0x8821)  /* W: back to the buffer's first byte */
 
 #define OSD           ((unsigned char *)0x8000)  /* 40 x 30 */
 #define WINDOW        ((unsigned char *)0x6000)  /* 8K, bank = SRAM address >> 13 */
@@ -66,6 +80,12 @@
 /* AD_HCCA_STAT bits */
 #define HCCA_IN    0x01
 #define HCCA_IDLE  0x02
+
+/* AD_FDC_STAT bits */
+#define FDC_NEW    0x01
+#define FDC_BUSY   0x02
+#define FDC_XFER   0x04
+#define FDC_LOST   0x08
 
 /* SRAM */
 #define SRAM_RAM   0x00000UL
@@ -105,6 +125,7 @@ void adapter_reset(void);     /* forget the open files (after the source changed
 #define SRC_NONE    0
 #define SRC_PROGRAM 1         /* one .NAB file is image 1 */
 #define SRC_CYCLE   2         /* a folder of nnnnnn.PAK files */
+#define SRC_DISK    3         /* image 1 boots the disk in drive 1 */
 
 extern BYTE src_kind;
 extern char src_dir[80];      /* folder of the source (and the NHACP storage) */
@@ -113,7 +134,7 @@ extern char src_file[13];     /* the program's file name */
 BYTE idle(void);              /* keys, pads, menu button; 1 = open the menu */
 
 /* files: map a file to its card sectors */
-#define MAX_EXT 16
+#define MAX_EXT 16            /* pieces of a file, at most */
 
 struct extent {
     DWORD sector;
@@ -131,5 +152,17 @@ BYTE map_file(struct mapped *m, const char *p);           /* 0 = done */
 BYTE mapped_read(struct mapped *m, DWORD off, BYTE *dst, WORD n);
 BYTE mapped_write(struct mapped *m, DWORD off, const BYTE *src, WORD n);
 BYTE card_ok(void);
+
+/* fdc.c: the floppy disks (drives 0 and 1) */
+extern char fd_path[2][96];   /* the image's file, "" = no disk */
+extern BYTE fd_rdo[2];
+extern const BYTE fd_boot[];  /* the NABU program that boots drive 0's disk */
+extern const BYTE fd_boot_size;
+void fdc_poll(void);          /* do the NABU's disk commands */
+void fdc_reset(void);         /* the NABU was reset */
+const char *fd_insert(BYTE d, const char *p, BYTE rdo);  /* 0, or a message */
+void fd_eject(BYTE d);
+void fd_relocate(void);       /* after a card change: find the images again */
+BYTE fd_size_ok(DWORD size);  /* it is a disk image's size */
 
 #endif

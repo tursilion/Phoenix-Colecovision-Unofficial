@@ -29,7 +29,10 @@
 module wdc65c02
 #(
 	parameter [9:0] SS_BASE  = 10'd0,  // savestate word base address
-	parameter       WDC_MODE = 1'b1    // 1: W65C02S, 0: NMOS 6502
+	parameter       WDC_MODE = 1'b1,   // 1: W65C02S, 0: NMOS 6502
+	parameter       TRIM     = 1'b0    // 1: no decimal mode, and RMB/SMB/
+	                                   // BBR/BBS/WAI/STP are 1-byte NOPs
+	                                   // (Phoenix NABU: cc65 uses none)
 )
 (
 	input  wire        clk,
@@ -72,6 +75,7 @@ module wdc65c02
 	reg [15:0] reg_pc;
 	// P: N V 1 B D I Z C
 	reg        fl_n, fl_v, fl_d, fl_i, fl_z, fl_c;
+	wire       fl_dec = fl_d && !TRIM;  // decimal ADC/SBC
 	wire [7:0] reg_p = {fl_n, fl_v, 1'b1, 1'b1, fl_d, fl_i, fl_z, fl_c};
 
 	// Working state
@@ -327,7 +331,7 @@ module wdc65c02
 		// --------------------------------------------------------------
 		2'b11: begin
 			// $x3/$xB: single-cycle NOPs (WDC). $x7: RMB/SMB. $xF: BBR/BBS.
-			if (ir[2]) begin
+			if (ir[2] && !TRIM) begin
 				if (ir[3]) begin
 					dc_mode  = M_ZPR;        // $xF BBR/BBS
 					dc_class = C_BBRS;
@@ -340,8 +344,8 @@ module wdc65c02
 				dc_class = C_NOP;            // 1-byte 1-cycle NOP
 			end
 			// WAI/STP live in the cc=11 NOP columns ($CB/$DB)
-			if (ir == 8'hCB) begin dc_mode = M_IMP; dc_class = C_WAI; end
-			if (ir == 8'hDB) begin dc_mode = M_IMP; dc_class = C_STP; end
+			if (ir == 8'hCB && !TRIM) begin dc_mode = M_IMP; dc_class = C_WAI; end
+			if (ir == 8'hDB && !TRIM) begin dc_mode = M_IMP; dc_class = C_STP; end
 		end
 		endcase
 	end
@@ -444,7 +448,7 @@ module wdc65c02
 		.a(alu_a),
 		.b(alu_b),
 		.carry_in(fl_c),
-		.decimal(fl_d),
+		.decimal(fl_dec),
 		.result(alu_result),
 		.carry_out(alu_c),
 		.overflow(alu_vf),
@@ -739,7 +743,7 @@ module wdc65c02
 									do_writeback(dc_dst, alu_result);
 							end
 							addr <= reg_pc + 16'd1;
-							if (WDC_MODE && fl_d &&
+							if (WDC_MODE && fl_dec &&
 							    (dc_alu == ALU_ADC || dc_alu == ALU_SBC)) begin
 								state <= S_DEC_FIX;
 							end else begin
@@ -1036,7 +1040,7 @@ module wdc65c02
 								if (dc_class == C_ALU || dc_class == C_LOAD)
 									do_writeback(dc_dst, alu_result);
 								addr <= reg_pc;
-								if (WDC_MODE && fl_d &&
+								if (WDC_MODE && fl_dec &&
 								    (dc_alu == ALU_ADC || dc_alu == ALU_SBC)) begin
 									state <= S_DEC_FIX;
 								end else begin
@@ -1411,6 +1415,12 @@ module wdc65c02
 			default: ;
 		endcase
 	end
+
+`ifdef VERILATOR
+	always @(posedge clk)
+		if (TRIM && !reset && (ir == 8'hF8 || (ir[1:0] == 2'b11 && (ir[2] || ir == 8'hCB || ir == 8'hDB))))
+			$display("65C02: opcode %h is trimmed (PC %h)", ir, reg_pc);
+`endif
 
 	// Savestate words: 0 = architectural registers; 1 = sequencer state;
 	// 2 = bus output registers

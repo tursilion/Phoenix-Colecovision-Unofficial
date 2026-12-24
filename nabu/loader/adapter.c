@@ -5,7 +5,8 @@
  * images; an image is a file in the source's folder, nnnnnn.PAK (the
  * original network's packets, as the cycles are kept) or nnnnnn.NAB (a
  * program, cut into packets here); with a program chosen in the menu,
- * image 1 is that program.  Image 7FFFFF is the time.
+ * image 1 is that program.  Image 7FFFFF is the time.  To boot a floppy
+ * disk, image 1 is a small program that does it (fd_boot, in fdc.c).
  *
  * NHACP 0.1 (storage for CP/M and others): files in the source's folder,
  * opened, read and written by offset or block.  Up to MAX_FILES at once.
@@ -174,6 +175,7 @@ static BYTE map_cached(struct mapped *m)
 static struct mapped img;
 static DWORD img_num = 0xFFFFFFFFUL;
 static BYTE img_pak;
+static BYTE img_boot;                   /* it is fd_boot, not a file */
 
 static BYTE load_image(DWORD n)
 {
@@ -181,6 +183,14 @@ static BYTE load_image(DWORD n)
     if (n == img_num)
         return 1;
     img_num = 0xFFFFFFFFUL;
+    img_boot = 0;
+    if (n == 1 && src_kind == SRC_DISK) {
+        img_boot = 1;
+        img_pak = 0;
+        img.size = fd_boot_size;
+        img_num = n;
+        return 1;
+    }
     if (!card_ok())
         return 0;
     if (n == 1 && src_kind == SRC_PROGRAM) {
@@ -213,7 +223,9 @@ static BYTE send_part(DWORD off, WORD n)
         part = 512 - ((WORD)off & 511);
         if (part > n)
             part = n;
-        if (mapped_read(&img, off, buf, part))
+        if (img_boot)
+            memcpy(buf, fd_boot + (BYTE)off, part);
+        else if (mapped_read(&img, off, buf, part))
             return 1;
         for (i = 0; i < part; ++i)
             send_pkt(buf[i]);
@@ -747,6 +759,7 @@ void adapter_run(void)
     case 1:                             /* the NABU was reset */
         AD_EVENTS = EV_RESET;
         key_nabu_reset();
+        fdc_reset();
         nh_close_all();
         break;
     default:

@@ -14,9 +14,10 @@ CORE_FILE    ?= CORE21.PHX
 CORE_NAME    := NABU PC
 CORE_ISSUE   ?= 257
 # Placement cost table: the F18A's 100MHz paths have little slack, and
-# which tables meet timing changes with the design.  On 2026-12-24 2, 5, 7
-# and 8 met it in two builds; 1, 3, 4, 6, 9 and 10 missed by up to 0.6ns.
-MAP_SEED     ?= 2
+# which tables meet timing changes with the design.  With -logic_opt and the
+# trimmed 65C02 (TRIM) all of 2-5, 7-9, 11, 13, 14, 17 and 19 met it on
+# 2026-12-24; this one had the most slack.  With the whole 65C02 none did.
+MAP_SEED     ?= 3
 
 REPO := ../..
 RTL  := $(REPO)/rtl
@@ -129,7 +130,8 @@ $(TOP).ngd: $(TOP).ngc $(UCF)
 	$(ISE) ngdbuild -p $(PART) -uc $(UCF) $(TOP).ngc $@
 
 $(TOP)_map.ncd: $(TOP).ngd
-	$(ISE) map -p $(PART) -w -ol high -pr b -t $(MAP_SEED) -o $@ $< $(TOP).pcf
+	$(ISE) map -p $(PART) -w -ol high -pr b -t $(MAP_SEED) \
+	  -logic_opt on -register_duplication on -o $@ $< $(TOP).pcf
 
 $(TOP).ncd: $(TOP)_map.ncd
 	$(ISE) par -w -ol high $< $@ $(TOP).pcf

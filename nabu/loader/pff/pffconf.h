@@ -9,7 +9,7 @@
 / Function Configurations (0:Disable, 1:Enable)
 /---------------------------------------------------------------------------*/
 
-#define	PF_USE_READ		1	/* pf_read() function */
+#define	PF_USE_READ		0	/* pf_read() function */
 #define	PF_USE_DIR		1	/* pf_opendir() and pf_readdir() function */
 #define	PF_USE_LSEEK	0	/* pf_lseek() function */
 #define	PF_USE_WRITE	0	/* pf_write() function */

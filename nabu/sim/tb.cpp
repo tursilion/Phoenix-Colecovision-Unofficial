@@ -2,7 +2,7 @@
 //
 //   tb --sd card.img [--ms n] [--ppm prefix] [--ppm-every frames]
 //      [--keys ms:text,...] [--joy ms:bits,...] [--wav file] [--ram file]
-//      [--sd-out file]
+//      [--sd-out file] [--menu-gap ms]
 //
 // Models the 512Kx8 SRAM (random power-on contents), an SDHC card in SPI
 // mode backed by a disk image (CMD0/8/12/16/17/18/24/55/58, ACMD41), a PS/2
@@ -15,7 +15,8 @@
 //
 // Keys: ordinary characters, plus '|' Enter, '`' Esc, '~' F12, '%' F5,
 // '{' up, '}' down, '^' Tab, '$' Ctrl+Alt+Del, '!' F1 (YES), '@' F2 (NO),
-// '#' F3, '<' Backspace.
+// '#' F3, '<' Backspace, '&' End.  A key every 60ms; --menu-gap sets the
+// time between the keys of the first --keys entry (the menu is quicker).
 
 #include "Vnabu_phoenix.h"
 #include "verilated.h"
@@ -190,7 +191,8 @@ struct SdCard {
 // PS/2 keyboard: sends scan codes
 
 struct Ps2Kbd {
-    std::deque<uint16_t> q;         // 0x100: a 60ms pause (between keys)
+    std::deque<uint16_t> q;         // 0x100: a 60ms pause (between keys), 0x101: menu_gap
+    long menu_gap = 1500000;
     int state = 0, bitn = 0, phase = 0;
     long timer = 0;
     uint16_t frame = 0;
@@ -202,7 +204,7 @@ struct Ps2Kbd {
             clk = true; dat = true;
             if (timer > 0) { --timer; return; }
             if (!q.empty()) {
-                if (q.front() == 0x100) { q.pop_front(); timer = 1500000; return; }
+                if (q.front() >= 0x100) { timer = q.front() == 0x100 ? 1500000 : menu_gap; q.pop_front(); return; }
                 uint8_t b = q.front(); q.pop_front();
                 int par = 1; for (int i = 0; i < 8; ++i) par ^= (b >> i) & 1;
                 frame = (1 << 10) | (par << 9) | (b << 1);
@@ -240,6 +242,7 @@ static std::vector<uint8_t> scancodes(char c) {
     case '!': make_break(v, {0x05}); return v;
     case '@': make_break(v, {0x06}); return v;
     case '#': make_break(v, {0x04}); return v;
+    case '&': make_break(v, {0xE0, 0x69}); return v;
     case '<': make_break(v, {0x66}); return v;
     case '$':
         v.push_back(0x14); v.push_back(0x11);
@@ -279,7 +282,7 @@ static std::vector<std::pair<double, std::string>> parse_list(const std::string 
 int main(int argc, char **argv) {
     Verilated::commandArgs(argc, argv);
     const char *sd_path = nullptr, *ppm = nullptr, *wav = nullptr, *sd_out = nullptr, *ram_out = nullptr;
-    double ms = 2000;
+    double ms = 2000, menu_gap = 60;
     bool warm = false;
     int ppm_every = 0;
     std::vector<std::pair<double, std::string>> keys, joys, sticks;
@@ -293,6 +296,7 @@ int main(int argc, char **argv) {
         else if (a == "--wav" && i + 1 < argc) wav = argv[++i];
         else if (a == "--ram" && i + 1 < argc) ram_out = argv[++i];
         else if (a == "--warm") warm = true;
+        else if (a == "--menu-gap" && i + 1 < argc) menu_gap = atof(argv[++i]);
         else if (a == "--keys" && i + 1 < argc) keys = parse_list(argv[++i]);
         else if (a == "--joy" && i + 1 < argc) joys = parse_list(argv[++i]);
         else if (a == "--stick" && i + 1 < argc) sticks = parse_list(argv[++i]);
@@ -307,6 +311,7 @@ int main(int argc, char **argv) {
     if (warm) { sram[0xFFFE] = 0xA5; sram[0xFFFF] = 0x5A; }
 
     Ps2Kbd kbd;
+    kbd.menu_gap = (long)(menu_gap * 25000);
     auto *top = new Vnabu_phoenix;
     top->clk = 0; top->clk100 = 0; top->reset = 1;
     top->sd_miso = 1;
@@ -342,7 +347,7 @@ int main(int argc, char **argv) {
         while (key_i < keys.size() && c >= (long)(keys[key_i].first * 25000)) {
             for (char ch : keys[key_i].second) {
                 for (uint8_t sc : scancodes(ch)) kbd.q.push_back(sc);
-                kbd.q.push_back(0x100);
+                kbd.q.push_back(key_i == 0 ? 0x101 : 0x100);
             }
             ++key_i;
         }

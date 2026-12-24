@@ -47,3 +47,38 @@ _spi_write_block:
         dex
         bne     @loop
         rts
+
+; void __fastcall__ fdc_put512(const unsigned char *src);  into the floppy
+; void __fastcall__ fdc_get512(unsigned char *dst);        buffer, and out
+
+        .export     _fdc_put512, _fdc_get512
+
+FDC_BUF = $881E
+
+_fdc_put512:
+        sta     ptr1
+        stx     ptr1+1
+        ldx     #2
+        ldy     #0
+@loop:  lda     (ptr1),y
+        sta     FDC_BUF
+        iny
+        bne     @loop
+        inc     ptr1+1
+        dex
+        bne     @loop
+        rts
+
+_fdc_get512:
+        sta     ptr1
+        stx     ptr1+1
+        ldx     #2
+        ldy     #0
+@loop:  lda     FDC_BUF
+        sta     (ptr1),y
+        iny
+        bne     @loop
+        inc     ptr1+1
+        dex
+        bne     @loop
+        rts

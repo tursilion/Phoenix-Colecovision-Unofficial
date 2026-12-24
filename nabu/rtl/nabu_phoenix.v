@@ -38,7 +38,11 @@
 //   90   R  keyboard data            91 R keyboard status (bit1 RxRDY)
 //   A0   RW F18A data                A1 RW F18A control
 //   B0   W  printer data (ignored)
-//   C0-FF   option card slots (nothing fitted: reads FF)
+//   C0-CF   option card slot 1: the floppy disk controller card (WD2797)
+//           C0 command / status, C1 track, C2 sector, C3 data,
+//           CF W drive select (bit0 single density, bit1 drive 1, bit2
+//           drive 2), R 10 (the card's id)
+//   D0-FF   option card slots 2-4 (nothing fitted: reads FF)
 //
 // Interrupts (port A bit = enable, IM2 vector = 2 x (7 - line)):
 //   7 HCCA byte received, 6 HCCA ready to send, 5 keyboard byte,
@@ -77,12 +81,29 @@
 //  $8814 R  joystick 1: bit0 left, 1 down, 2 right, 3 up, 4 fire (1 = on)
 //  $8815 R  joystick 2
 //  $8816 W  bit0 the ROM is 8K (else 4K)
+//  Floppy controller (the net CPU does the commands; $8820 and $881F do
+//  nothing if the command was aborted or another one is waiting):
+//  $8818 R  bit0 a command is waiting, bit1 busy, bit2 a transfer is on,
+//           bit3 the last transfer was cut short (lost data)
+//        W  transfer length low
+//  $8819 R  the command (reading takes it)   W transfer length high
+//  $881A RW track register   $881B RW sector register   $881C R data register
+//  $881D R  drive select (port CF)
+//        W  bit0-1 disk in drive 1, 2; bit2-3 drive 1, 2 on track 0;
+//           bit4-5 drive 1, 2 write protected
+//  $881E RW the 1K sector buffer, the next byte
+//  $881F W  start a transfer: bit0 1 = from the NABU to the buffer
+//  $8820 W  end the command: status bits 7-2, bit0 1 = a type I command
+//  $8821 W  the buffer's next byte is its first
 
 `timescale 1ns / 1ps
 
 module nabu_phoenix
   #( parameter LOADER_FILE = "nabu_loader.hex"
    , parameter HCCA_BYTE   = 2235    // clocks per HCCA byte (111.86 kbaud, 10 bits)
+   , parameter HCCA_RX     = 2458    // the same, to the NABU: with 2 stop bits, as
+                                     // the adapters send; Ishkur CP/M loses bytes
+                                     // that come faster
    , parameter KBD_BYTE    = 35750   // clocks per keyboard byte (6992 baud)
    )
    ( input             clk           // 25MHz
@@ -198,7 +219,7 @@ reg   [7:0] n_din = 0;
 reg         n_ce = 0;
 reg         n_io = 0;             // the clock after n_ce: the cycle's address is out
 
-wdc65c02 #(.WDC_MODE(1'b1)) ncpu
+wdc65c02 #(.WDC_MODE(1'b1), .TRIM(1'b1)) ncpu
   ( .clk(clk)
   , .ce(n_ce)
   , .ce_n(1'b0)
@@ -399,6 +420,8 @@ assign     z_int_n = !int_any;
 wire [7:0] status_b = {4'b0000, int_any ? ~int_hi : 3'b111, int_any};
 wire [7:0] int_vec  = {4'b0000, ~int_hi, 1'b0};
 
+wire [7:0] fdc_q;                 // the floppy controller
+
 // HCCA and keyboard UART registers
 reg  [7:0] hcca_rx = 0;
 reg  [7:0] kb_rx = 0;
@@ -408,6 +431,7 @@ wire [7:0] z_io_q =
   psg_sel ? (zA[0] ? 8'hFF : psg_reg == 4'hE ? int_mask : psg_reg == 4'hF ? status_b : psg_q) :
   port == 4'h8 ? hcca_rx :
   port == 4'h9 ? (zA[0] ? {6'b000001, kb_rxrdy, 1'b1} : kb_rx) :
+  port == 4'hC ? fdc_q :
   8'hFF;
 
 reg        hcca_rd = 0, hcca_wr = 0, kb_rd = 0;   // pulses to the UARTs
@@ -482,7 +506,7 @@ end
 
 // ---------------------------------------------------------------------------
 // HCCA: the queue from the net CPU (the adapter) to the NABU, a byte every
-// HCCA_BYTE clocks at most and only once the last one was read; and a
+// HCCA_RX clocks at most and only once the last one was read; and a
 // small queue from the NABU to the net CPU.  The UART is ready to send
 // again a byte time after a byte was written.
 
@@ -524,7 +548,7 @@ always @(posedge clk) begin
     hcca_rx  <= rxq_q;
     rx_dav   <= 1;
     rxq_r    <= rxq_r + 1'd1;
-    rx_timer <= HCCA_BYTE;
+    rx_timer <= HCCA_RX;
   end
   if (hcca_wr) begin
     if (txq_w + 1'd1 != txq_r) begin
@@ -574,6 +598,136 @@ always @(posedge clk) begin
     kb_hold  <= 22'd2500000;
   end
   if (z_reset) kb_dav <= 0;
+end
+
+// ---------------------------------------------------------------------------
+// Floppy disk controller card: the WD2797's registers and its data
+// transfers.  A command sets busy and waits for the net CPU (loader/fdc.c),
+// which moves the heads, reads and writes the disk images, and starts the
+// transfers between the 1K buffer and the NABU.  "Force interrupt" is done
+// here.  The data request comes as soon as the last byte is taken, so a
+// disk is faster than the real one.  A byte that the NABU doesn't take or
+// send for 2.6ms (the real chip waits 32us) ends the transfer with "lost
+// data": NABU CP/M's boot sector starts a Read Address and never takes it.
+
+reg  [7:0] fbuf [0:1023];
+reg  [7:0] fbuf_q = 0;
+reg  [9:0] f_ptr = 0;
+reg  [7:0] f_cmd = 0, f_trk = 0, f_sec = 1, f_dat = 0;
+reg  [2:0] f_sel = 0;
+reg  [5:0] f_st = 0;              // status bits 7-2 of the last command
+reg        f_type1 = 1;           // the status is a type I command's
+reg        f_busy = 0, f_new = 0, f_drq = 0;
+reg        f_xfer = 0, f_dir = 0; // dir 1: from the NABU
+reg [12:0] f_cnt = 0;
+reg        f_lost = 0;
+reg [15:0] f_wait = 0;            // how long the data request has waited
+reg  [2:0] f_gap = 0;             // clocks until the next data request
+reg  [5:0] f_lines = 0;
+reg [22:0] f_rot = 0;             // 300 turns a minute
+reg        f_index = 0;
+
+// from the net CPU
+reg        fn_we = 0;             // a register write (fn_a, fn_d)
+reg        fn_rd = 0;             // a read that changes something
+reg  [3:0] fn_a = 0;
+reg  [7:0] fn_d = 0;
+
+reg        fz_rd = 0;             // the NABU is reading the data register
+wire       fz_wr = z_iowr && !z_iowr_d && port == 4'hC;
+wire       fz_rd_end = fz_rd && !z_iord;
+wire       fn_ok = f_busy && !f_new;
+
+wire       f_d2 = f_sel[2];
+wire       f_d1 = f_sel[1] && !f_sel[2];
+wire       f_in = (f_d1 && f_lines[0]) || (f_d2 && f_lines[1]);
+wire       f_t0 = (f_d1 && f_lines[2]) || (f_d2 && f_lines[3]);
+wire       f_wp = (f_d1 && f_lines[4]) || (f_d2 && f_lines[5]);
+wire [7:0] f_status = f_type1 ? {1'b0, f_wp, 1'b1, f_st[2], f_st[1], f_t0, f_index && f_in, f_busy}
+                              : {f_st, f_drq, f_busy};
+assign     fdc_q = zA[3:0] == 4'h0 ? f_status :
+                   zA[3:0] == 4'h1 ? f_trk :
+                   zA[3:0] == 4'h2 ? f_sec :
+                   zA[3:0] == 4'h3 ? f_dat :
+                   zA[3:0] == 4'hF ? 8'h10 : 8'hFF;
+
+wire       fb_zw = fz_wr && zA[3:0] == 4'h3 && f_xfer && f_dir && f_drq;
+wire       fb_nw = fn_we && fn_a == 4'h6;
+always @(posedge clk) begin
+  if (fb_zw || fb_nw) fbuf[f_ptr] <= fb_nw ? fn_d : z_dout;
+  fbuf_q <= fbuf[f_ptr];
+end
+
+always @(posedge clk) begin
+  f_rot   <= (f_rot == 23'd4999999) ? 23'd0 : f_rot + 1'd1;
+  f_index <= f_rot < 23'd100000;  // 4ms
+
+  if (f_gap != 0) f_gap <= f_gap - 1'd1;
+  if (!f_drq)       f_wait <= 0;
+  else if (!z_hold) f_wait <= f_wait + 1'd1;
+  if (f_drq && f_wait == 16'hFFFF && !fz_rd) begin
+    f_lost <= 1; f_drq <= 0; f_xfer <= 0;
+  end
+  if (f_xfer && !f_drq && f_gap == 0) begin
+    f_drq <= 1;
+    if (!f_dir) f_dat <= fbuf_q;
+  end
+
+  // the net CPU
+  if (fn_rd) begin
+    if (fn_a == 4'h1) f_new <= 0;
+    if (fn_a == 4'h6) f_ptr <= f_ptr + 1'd1;
+  end
+  if (fn_we)
+    case (fn_a)
+    4'h0: f_cnt[7:0]  <= fn_d;
+    4'h1: f_cnt[12:8] <= fn_d[4:0];
+    4'h2: if (fn_ok) f_trk <= fn_d;
+    4'h3: if (fn_ok) f_sec <= fn_d;
+    4'h5: f_lines <= fn_d[5:0];
+    4'h6: f_ptr <= f_ptr + 1'd1;
+    4'h7: if (fn_ok) begin
+            f_xfer <= 1; f_dir <= fn_d[0]; f_drq <= 0; f_ptr <= 0; f_gap <= 3'd4;
+          end
+    4'h8: if (fn_ok) begin
+            f_busy <= 0; f_drq <= 0; f_xfer <= 0;
+            f_st <= {fn_d[7:3], fn_d[2] | f_lost}; f_type1 <= fn_d[0];
+          end
+    4'h9: f_ptr <= 0;
+    default: ;
+    endcase
+
+  // the NABU; a read of the data register takes the byte when it ends
+  if (z_iord && !z_iord_d) fz_rd <= port == 4'hC && zA[3:0] == 4'h3;
+  if (fz_rd_end) fz_rd <= 0;
+  if ((fz_rd_end && f_xfer && !f_dir && f_drq) || fb_zw) begin
+    f_drq <= 0;
+    f_ptr <= f_ptr + 1'd1;
+    f_cnt <= f_cnt - 1'd1;
+    f_gap <= 3'd4;
+    if (f_cnt == 13'd1) f_xfer <= 0;
+  end
+  if (fz_wr)
+    case (zA[3:0])
+    4'h0: if (z_dout[7:4] == 4'hD) begin     // force interrupt
+            if (!f_busy) begin f_type1 <= 1; f_st <= 0; end
+            f_busy <= 0; f_new <= 0; f_drq <= 0; f_xfer <= 0;
+          end else if (!f_busy) begin
+            f_cmd <= z_dout; f_new <= 1; f_busy <= 1; f_st <= 0;
+            f_type1 <= !z_dout[7];
+            f_drq <= 0; f_xfer <= 0; f_lost <= 0;
+          end
+    4'h1: f_trk <= z_dout;
+    4'h2: f_sec <= z_dout;
+    4'h3: f_dat <= z_dout;
+    4'hF: f_sel <= z_dout[2:0];
+    default: ;
+    endcase
+
+  if (z_reset) begin
+    f_busy <= 0; f_new <= 0; f_drq <= 0; f_xfer <= 0;
+    f_type1 <= 1; f_st <= 0; f_sel <= 0; f_trk <= 0; f_sec <= 1; fz_rd <= 0;
+  end
 end
 
 // ---------------------------------------------------------------------------
@@ -706,6 +860,13 @@ wire [7:0] net_io =
   (nA[7:0] == 8'h13) ? {7'd0, kbq_full} :
   (nA[7:0] == 8'h14) ? {3'd0, j1_s} :
   (nA[7:0] == 8'h15) ? {3'd0, j2_s} :
+  (nA[7:0] == 8'h18) ? {4'd0, f_lost, f_xfer, f_busy, f_new} :
+  (nA[7:0] == 8'h19) ? f_cmd :
+  (nA[7:0] == 8'h1A) ? f_trk :
+  (nA[7:0] == 8'h1B) ? f_sec :
+  (nA[7:0] == 8'h1C) ? f_dat :
+  (nA[7:0] == 8'h1D) ? {5'd0, f_sel} :
+  (nA[7:0] == 8'h1E) ? fbuf_q :
   8'hFF;
 
 wire        n_sram  = !nA[15];
@@ -719,6 +880,8 @@ always @(posedge clk) begin
   txq_pop   <= 0;
   rxq_we    <= 0;
   kbq_we    <= 0;
+  fn_we     <= 0;
+  fn_rd     <= 0;
   w_req     <= w_req && !w_ack;
   if (cd_s[1]) card_out <= 1;
   if (z_rst != 0) z_rst <= z_rst - 1'd1;
@@ -754,6 +917,13 @@ always @(posedge clk) begin
     end else begin
       n_din  <= (nA[15:8] == 8'h88) ? net_io : 8'hFF;
       if (nA[15:8] == 8'h88) begin
+        // $8818-$8821: the floppy controller
+        if (nA[7:3] == 5'b00011 || nA[7:1] == 7'b0010000) begin
+          fn_we <= n_we;
+          fn_rd <= !n_we;
+          fn_a  <= {nA[5], nA[2:0]};
+          fn_d  <= n_dout;
+        end
         if (n_we)
           case (nA[7:0])
           8'h00: begin spi_txd <= n_dout; spi_start <= 1; end
@@ -858,7 +1028,7 @@ always @(posedge clk) begin
     $display("%0d us HCCA rd %h dav %b", tr_clk / 25, hcca_rx, rx_dav);
   if (z_inta && z_cen)
     $display("%0d ms INTA vec %h", tr_clk / 25000, int_vec);
-  if (n_io && n_we && nA[15:8] == 8'h88 && nA[7:0] >= 8'h0B && nA[7:0] != 8'h10 && nA[7:0] != 8'h13)
+  if (n_io && n_we && nA[15:8] == 8'h88 && nA[7:0] >= 8'h0B && nA[7:0] != 8'h10 && nA[7:0] != 8'h13 && nA[7:0] != 8'h1E)
     $display("%0d ms NET %h = %h", tr_clk / 25000, nA[7:0], n_dout);
 end
 `endif

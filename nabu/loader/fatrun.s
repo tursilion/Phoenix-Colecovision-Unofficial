@@ -70,3 +70,43 @@ _fat32_run:
 @done:  txa
         ldx     #0
         rts
+
+; The same for FAT16 (2-byte entries; fr_n up to 255)
+
+        .export     _fat16_run
+
+        .code
+
+_fat16_run:
+        lda     _fr_ptr
+        sta     ptr1
+        lda     _fr_ptr+1
+        sta     ptr1+1
+        ldx     #0
+@loop:  cpx     _fr_n
+        beq     @done
+        inc     _fr_clst                ; clst + 1, taken back if no match
+        bne     @cmp
+        inc     _fr_clst+1
+@cmp:   lda     (ptr1)
+        cmp     _fr_clst
+        bne     @undo
+        ldy     #1
+        lda     (ptr1),y
+        cmp     _fr_clst+1
+        bne     @undo
+        inx
+        clc
+        lda     ptr1
+        adc     #2
+        sta     ptr1
+        bcc     @loop
+        inc     ptr1+1
+        bra     @loop
+@undo:  lda     _fr_clst                ; clst - 1
+        bne     @u0
+        dec     _fr_clst+1
+@u0:    dec     _fr_clst
+@done:  txa
+        ldx     #0
+        rts

@@ -3,6 +3,8 @@
 
     mksd.py out.img fat16|fat32 [--mbr] [--cluster-kb n] [--size-mb n] NAME=file ...
 
+NAME=file,ro makes the file read-only.
+
 Needs mkfs.fat and the pyfatfs Python package.
 """
 import os
@@ -31,14 +33,22 @@ def main():
         subprocess.run(['mkfs.fat', '-F', fat[3:]] + cluster + ['-C', part, str(size_mb * 1024)],
                        check=True, stdout=subprocess.DEVNULL)
         fs = PyFatFS(part)
+        ro = []
         for name, src in files:
+            if src.endswith(',ro'):
+                src = src[:-3]
+                ro.append(name.rsplit('/', 1)[-1])
             if '/' in name:
                 fs.makedirs('/' + name.rsplit('/', 1)[0], recreate=True)
             with open(src, 'rb') as f:
                 fs.writebytes('/' + name, f.read())
         fs.close()
         with open(part, 'rb') as f:
-            data = f.read()
+            data = bytearray(f.read())
+        for name in ro:                 # the directory entry's attributes
+            base, ext = name.split('.')
+            at = data.index((base.ljust(8) + ext.ljust(3)).encode())
+            data[at + 11] |= 0x01
 
     if mbr:
         start = 2048

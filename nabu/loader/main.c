@@ -10,8 +10,12 @@
  *    ends in .NAB): the NABU loads it as image 1;
  *  - a cycle of the original NABU network, a folder of 000001.PAK,
  *    000002.PAK, ...: the menu shows its 000001.PAK.
+ *  - the floppy disk in drive 1.
  * The other files in the source's folder are the NHACP storage (CP/M's
  * disk images, for example).
+ *
+ * The menu also puts floppy disk images (.DSK or .IMG files of 200K, 400K
+ * or 800K) in the two drives (fdc.c), at any time.
  */
 
 #include <string.h>
@@ -37,6 +41,8 @@ struct entry {
 #define KIND_DIR    1
 #define KIND_PROG   2       /* .NAB */
 #define KIND_CYCLE  3       /* 000001.PAK */
+#define KIND_DISK   4       /* a floppy disk image */
+#define KIND_DISKRO 5       /* the same, read-only */
 
 #define ENTRIES ((struct entry *)0x4000)    /* 256 x 13 = $0D00 bytes */
 #define ORDER   ((BYTE *)0x4D00)            /* sorted entry numbers */
@@ -95,6 +101,7 @@ static BYTE mount(void)
     return 0;
 }
 
+/* 0, 1 = cannot read it, 2 = too many pieces */
 BYTE map_file(struct mapped *m, const char *p)
 {
     m->next = 0;
@@ -103,8 +110,10 @@ BYTE map_file(struct mapped *m, const char *p)
         return 1;
     cur = m;
     ext_over = 0;
-    if (pf_extents(ext_cb) || ext_over)
+    if (pf_extents(ext_cb))
         return 1;
+    if (ext_over)
+        return 2;
     m->size = fs.fsize;
     m->rdo = 0;
     return 0;
@@ -129,11 +138,18 @@ BYTE mapped_write(struct mapped *m, DWORD off, const BYTE *src, WORD n)
         if (part > n)
             part = n;
         s = sector_of(m, (WORD)(off >> 9));
-        if (!s || disk_readp(wbuf, s, 0, 512) != RES_OK)
+        if (!s)
             return 1;
-        memcpy(wbuf + o, src, part);
-        if (disk_write_sector(s, wbuf))
-            return 1;
+        if (part == 512) {
+            if (disk_write_sector(s, src))
+                return 1;
+        } else {
+            if (disk_readp(wbuf, s, 0, 512) != RES_OK)
+                return 1;
+            memcpy(wbuf + o, src, part);
+            if (disk_write_sector(s, wbuf))
+                return 1;
+        }
         off += part;
         src += part;
         n -= part;
@@ -148,40 +164,27 @@ BYTE card_ok(void)
         if (!(AD_CTRL & STAT_CARD) || !mount())
             return 0;
         adapter_reset();
+        fd_relocate();
     }
     return 1;
 }
 
-/* Read the open file into the SRAM */
-static BYTE read_to_sram(DWORD a, DWORD n)
-{
-    UINT br;
-    sram_target(a);
-    return pf_read(0, (UINT)n, &br) != FR_OK || br != (UINT)n;
-}
-
-/* Find a file in NABU, then in the root */
-static BYTE find_file(const char *name)
-{
-    strcpy(file, "NABU/");
-    strcat(file, name);
-    if (pf_open(file) == FR_OK)
-        return 1;
-    strcpy(file, name);
-    return pf_open(file) == FR_OK;
-}
-
-/* Returns a message, or 0 if the ROM is loaded */
+/* Returns a message, or 0 if the ROM is loaded (it is in the NABU folder
+ * or in the root) */
 static const char *load_rom(void)
 {
+    static struct mapped m;
     WORD n;
-    if (!find_file("NABU.ROM"))
+    BYTE i;
+    if (map_file(&m, "NABU/NABU.ROM") && map_file(&m, "NABU.ROM"))
         return "NABU.ROM not found";
-    n = (WORD)fs.fsize;
-    if (fs.fsize != 4096 && fs.fsize != 8192)
+    n = (WORD)m.size;
+    if (m.size != 4096 && m.size != 8192)
         return "NABU.ROM is not 4K or 8K";
-    if (read_to_sram(SRAM_ROM, n))
-        return "Cannot read NABU.ROM";
+    sram_target(SRAM_ROM);
+    for (i = 0; i < (BYTE)(n >> 9); ++i)
+        if (disk_readp(0, sector_of(&m, i), 0, 512) != RES_OK)
+            return "Cannot read NABU.ROM";
     AD_ROM8K = n == 8192;
     return 0;
 }
@@ -193,8 +196,9 @@ static const char *load_rom(void)
 #define TITLE_ROW   0
 #define PATH_ROW    1
 #define SRC_ROW     3
-#define LIST_ROW    6
-#define LIST_ROWS   20
+#define DRIVE_ROW   5
+#define LIST_ROW    8
+#define LIST_ROWS   18
 #define HELP_ROW    27
 #define STATUS_ROW  29
 
@@ -284,11 +288,14 @@ static void flush_keys(void)
 /* ------------------------------------------------------------------------ */
 /* Directory */
 
-static BYTE ext_kind(const char *name)
+static BYTE ext_kind(void)
 {
+    const char *name = fno.fname;
     const char *dot = strchr(name, '.');
     if (!dot)
         return 0;
+    if ((!strcmp(dot, ".DSK") || !strcmp(dot, ".IMG")) && fd_size_ok(fno.fsize))
+        return (fno.fattrib & AM_RDO) ? KIND_DISKRO : KIND_DISK;
     if (!strcmp(dot, ".NAB"))
         return KIND_PROG;
     if (!strcmp(name, "000001.PAK"))
@@ -312,9 +319,11 @@ static signed char entry_cmp(BYTE a, BYTE b)
     int r;
     if (ka == KIND_CYCLE) ka = 1;           /* a cycle first, with the folders */
     if (kb == KIND_CYCLE) kb = 1;
+    if (ka == KIND_DISKRO) ka = KIND_DISK;
+    if (kb == KIND_DISKRO) kb = KIND_DISK;
     if (ka != kb)
         return ka < kb ? -1 : 1;
-    if (ea->kind != eb->kind)
+    if (ka == 1 && ea->kind != eb->kind)
         return ea->kind == KIND_CYCLE ? -1 : 1;
     r = strncmp(ea->name, eb->name, 12);
     return r < 0 ? -1 : r > 0 ? 1 : 0;
@@ -364,7 +373,7 @@ static BYTE read_dir(void)
             continue;
         if (fno.fattrib & AM_DIR)
             k = KIND_DIR;
-        else if (!(k = ext_kind(fno.fname)))
+        else if (!(k = ext_kind()))
             continue;
         e = &ENTRIES[count];
         memset(e->name, 0, 12);
@@ -401,14 +410,18 @@ static void path_leave(void)
 /* Menu
  *
  * The list starts with what to do (resume, reset), then the folder.  Enter
- * on a program or a cycle makes it the source and starts the NABU. */
+ * on a program or a cycle makes it the source and starts the NABU; on a
+ * disk image it puts the disk in the selected drive. */
 
 static WORD top, sel;
 static BYTE booting;
 
-#define NACT         2
+static BYTE target;         /* the drive for the next disk */
+
+#define NACT         3
 #define ACT_RESUME   0
 #define ACT_RESET    1
+#define ACT_BOOT     2
 
 static void draw_source(void)
 {
@@ -416,12 +429,14 @@ static void draw_source(void)
     const char *d;
 
     if (src_kind == SRC_NONE) {
-        text(0, SRC_ROW, " Source: (none: pick a program or", COLS, 0);
-        text(0, SRC_ROW + 1, "         a cycle)", COLS, 0);
+        text(0, SRC_ROW, " Source: (none: pick a program, a", COLS, 0);
+        text(0, SRC_ROW + 1, "         cycle or a disk)", COLS, 0);
         return;
     }
-    strcpy(line, src_kind == SRC_PROGRAM ? " Program: " : " Cycle:   ");
-    if (src_kind == SRC_PROGRAM)
+    strcpy(line, src_kind == SRC_CYCLE ? " Cycle:   " : " Program: ");
+    if (src_kind == SRC_DISK)
+        strcat(line, "(the disk in drive 1)");
+    else if (src_kind == SRC_PROGRAM)
         strcat(line, src_file);
     else {
         d = strrchr(src_dir, '/');
@@ -437,6 +452,26 @@ static void draw_source(void)
     text(0, SRC_ROW + 1, line, COLS, 0);
 }
 
+static void draw_drives(void)
+{
+    char line[COLS + 1];
+    const char *p;
+    BYTE d;
+
+    for (d = 0; d < 2; ++d) {
+        strcpy(line, target == d ? ">Drive 1: " : " Drive 1: ");
+        line[7] = '1' + d;
+        if (fd_path[d][0]) {
+            p = strrchr(fd_path[d], '/');
+            strcat(line, p ? p + 1 : (const char *)fd_path[d]);
+            if (fd_rdo[d])
+                strcat(line, "  (read only)");
+        } else
+            strcat(line, "(empty)");
+        text(0, DRIVE_ROW + d, line, COLS, 0);
+    }
+}
+
 static void draw_row(BYTE row)
 {
     WORD n = top + row;
@@ -447,7 +482,7 @@ static void draw_row(BYTE row)
 
     if (n < NACT) {
         strcpy(line, n == ACT_RESUME ? (booting ? "[Start the NABU]" : "[Resume]")
-                                     : "[Reset the NABU]");
+             : n == ACT_RESET ? "[Reset the NABU]" : "[Boot the disk in drive 1]");
     } else if (n < total) {
         e = &ENTRIES[ORDER[n - NACT]];
         strcpy(line, entry_name(ORDER[n - NACT]));
@@ -457,6 +492,8 @@ static void draw_row(BYTE row)
             line[l + 1] = 0;
         } else if (e->kind == KIND_CYCLE)
             strcat(line, "  (this folder's cycle)");
+        else if (e->kind >= KIND_DISK)
+            strcat(line, "  (disk)");
     } else
         line[0] = 0;
     text(1, LIST_ROW + row, n == sel && n < total ? (const char *)">" : (const char *)" ", 2, 0);
@@ -473,11 +510,12 @@ static void draw_page(void)
     strncat(line, path, COLS - 3);
     text(0, PATH_ROW, line, COLS, 0);
     draw_source();
+    draw_drives();
     for (r = 0; r < LIST_ROWS; ++r)
         draw_row(r);
-    text(0, HELP_ROW, " Enter=run it  Backspace=up  F5=card", COLS, 0);
-    text(0, HELP_ROW + 1, booting ? (const char *)" R=reset  Esc=start the NABU"
-                                  : (const char *)" R=reset  Esc=resume", COLS, 0);
+    text(0, HELP_ROW, " Enter=run/insert  1-2=drive  0=eject", COLS, 0);
+    text(0, HELP_ROW + 1, booting ? (const char *)" B=boot disk R=reset F5=card Esc=start"
+                                  : (const char *)" B=boot disk R=reset F5=card Esc=resume", COLS, 0);
     status(note ? note : (const char *)"");
     note = 0;
 }
@@ -524,6 +562,7 @@ static void rescan(void)
         return;
     }
     adapter_reset();
+    fd_relocate();
     if (pf_opendir(&dir, path) != FR_OK)
         path[0] = 0;
     show_folder();
@@ -532,6 +571,41 @@ static void rescan(void)
 /* What the menu does on leaving */
 #define GO_BACK  0
 #define GO_RESET 1
+
+/* The disk in drive 1 becomes the source; 0 if there is none */
+static BYTE boot_disk(void)
+{
+    char *p;
+    if (!fd_path[0][0]) {
+        status("No disk in drive 1");
+        return 0;
+    }
+    strncpy(src_dir, fd_path[0], sizeof(src_dir) - 1);
+    p = strrchr(src_dir, '/');
+    if (!p)
+        p = src_dir;
+    *p = 0;
+    src_kind = SRC_DISK;
+    adapter_reset();
+    return 1;
+}
+
+/* Put the selected list entry's disk in drive d; 1 if it worked */
+static BYTE insert(BYTE d)
+{
+    const char *err;
+    BYTE n = ORDER[sel - NACT];
+    BYTE l = strlen(path);
+
+    strcpy(file, path);
+    if (l)
+        file[l++] = '/';
+    strcpy(file + l, entry_name(n));
+    err = fd_insert(d, file, ENTRIES[n].kind == KIND_DISKRO);
+    draw_drives();
+    status(err ? err : (const char *)"");
+    return err == 0;
+}
 
 static BYTE menu(void)
 {
@@ -561,6 +635,28 @@ static BYTE menu(void)
         case K_F5:
             rescan();
             break;
+        case '1':
+        case '2':
+            target = k - '1';
+            draw_drives();
+            break;
+        case K_TAB:
+            target ^= 1;
+            draw_drives();
+            break;
+        case '0':
+        case K_DEL:
+            fd_eject(target);
+            draw_drives();
+            break;
+        case 'B':
+            /* the selected disk, or the one that is in drive 1 */
+            if (sel >= NACT && ENTRIES[ORDER[sel - NACT]].kind >= KIND_DISK
+                && !insert(0))
+                break;
+            if (boot_disk())
+                return GO_RESET;
+            break;
         case 'R':
         case K_CAD:
             return GO_RESET;
@@ -571,6 +667,8 @@ static BYTE menu(void)
             if (sel < NACT) {
                 if (sel == ACT_RESUME && !booting)
                     return GO_BACK;
+                if (sel == ACT_BOOT && !boot_disk())
+                    break;
                 return GO_RESET;
             }
             e = &ENTRIES[ORDER[sel - NACT]];
@@ -582,6 +680,10 @@ static BYTE menu(void)
             if (e->kind == KIND_DIR) {
                 if (path_enter(entry_name(ORDER[sel - NACT])))
                     show_folder();
+                break;
+            }
+            if (e->kind >= KIND_DISK) {
+                insert(target);
                 break;
             }
             strcpy(src_dir, path);
@@ -607,6 +709,7 @@ static void reset_nabu(void)
 BYTE idle(void)
 {
     BYTE pad;
+    fdc_poll();
     key_poll();
     if (key_hot == K_F12) {
         key_hot = 0;
@@ -660,7 +763,7 @@ void main(void)
 
     for (;;) {
         if (!(AD_CTRL & STAT_CARD)) {
-            text(1, 3, "Insert an SD card (FAT32)", COLS, 0);
+            text(1, 3, "Insert an SD card", COLS, 0);
             text(1, 4, "and press a key.", COLS, 0);
             wait_key();
             continue;
@@ -689,6 +792,7 @@ void main(void)
     if (pf_opendir(&dir, path) != FR_OK)
         path[0] = 0;
 
+    fdc_reset();                /* the drives' lines */
     booting = 1;
     run_menu();
     booting = 0;

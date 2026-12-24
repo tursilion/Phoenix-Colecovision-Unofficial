@@ -1237,6 +1237,7 @@ extern DWORD fr_clst;
 extern BYTE fr_n;
 extern BYTE *fr_ptr;
 BYTE fat32_run(void);
+BYTE fat16_run(void);
 
 BYTE pf_extents (
 	void (*piece)(DWORD, DWORD)
@@ -1244,14 +1245,16 @@ BYTE pf_extents (
 {
 	/* Reads the FAT a sector at a time, and follows runs of consecutive
 	   clusters in assembly (get_fat() per cluster took seconds for an 8MB
-	   file on the 65C02).  FAT32 only. */
+	   file on the 65C02).  FAT16 and FAT32. */
 	static BYTE fbuf[512];
 	FATFS *fs = FatFs;
 	CLUST clst, nxt;
 	DWORD run, ncl, r, lcl, fsec, cur;
-	BYTE idx, avail, k;
+	WORD idx, avail;
+	BYTE k, f16;
 
-	if (!fs || !(fs->flag & FA_OPENED) || fs->fs_type != FS_FAT32) return 1;
+	if (!fs || !(fs->flag & FA_OPENED)) return 1;
+	f16 = fs->fs_type == FS_FAT16;
 	clst = fs->org_clust;
 	run = clust2sect(clst);
 	if (!run || !fs->fsize) return 1;
@@ -1260,27 +1263,43 @@ BYTE pf_extents (
 	lcl = 1;			/* clusters in this piece */
 	cur = 0xFFFFFFFFUL;
 	while (r) {
-		fsec = clst >> 7;
+		if (f16) {
+			fsec = clst >> 8;
+			idx = (BYTE)clst;
+			avail = 255 - idx;	/* (fr_n is a byte) */
+			if (!avail) avail = 1;
+		} else {
+			fsec = clst >> 7;
+			idx = (BYTE)clst & 127;
+			avail = 128 - idx;
+		}
 		fsec += fs->fatbase;
-		idx = (BYTE)clst & 127;
 		if (fsec != cur) {
 			if (disk_readp(fbuf, fsec, 0, 512)) return 1;
 			cur = fsec;
 		}
-		avail = 128 - idx;
-		if (r < avail) avail = (BYTE)r;
+		if (r < avail) avail = (WORD)r;
 		fr_clst = clst;
-		fr_n = avail;
-		fr_ptr = fbuf + (WORD)idx * 4;
-		k = fat32_run();
+		fr_n = (BYTE)avail;
+		if (f16) {
+			fr_ptr = fbuf + idx * 2;
+			k = fat16_run();
+		} else {
+			fr_ptr = fbuf + idx * 4;
+			k = fat32_run();
+		}
 		clst = fr_clst;
 		lcl += k;
 		r -= k;
 		if (!r) break;
 		if (k < avail) {	/* the run ends here: a jump */
-			idx = (BYTE)clst & 127;
-			nxt = ld_dword(fbuf + (WORD)idx * 4);
-			nxt &= 0x0FFFFFFFUL;
+			if (f16)
+				nxt = ld_word(fbuf + (WORD)(BYTE)clst * 2);
+			else {
+				idx = (BYTE)clst & 127;
+				nxt = ld_dword(fbuf + idx * 4);
+				nxt &= 0x0FFFFFFFUL;
+			}
 			if (nxt < 2 || nxt >= fs->n_fatent) return 1;
 			piece(run, lcl * fs->csize);
 			run = clust2sect(nxt);
