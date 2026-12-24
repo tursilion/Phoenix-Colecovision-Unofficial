@@ -1,0 +1,25 @@
+# third-party clones and downloads (reference; see README)
+ext/
+
+# BIOS build
+bios/bios.bin
+bios/bios.lst
+bios/bios.err
+bios/bios*.hex
+bios/font8x8.inc
+bios/dac_default.inc
+
+# simulation
+sim/obj_dir/
+sim/out/
+sim/*.img
+sim/*.hex
+sim/*.bin
+sim/autoexec.*
+sim/tests/*.com
+
+# ISE build (everything but the Makefile and the extra constraints)
+build/*
+!build/Makefile
+!build/pcxt_phoenix_top.ucf
+hwtest/

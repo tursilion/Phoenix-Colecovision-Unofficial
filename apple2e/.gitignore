@@ -1,0 +1,25 @@
+# third-party clones (reference, and the ROMs for the simulation; see README)
+ext/
+
+# loader build
+loader/*.o
+loader/pff/*.o
+loader/a2_loader.bin
+loader/a2_loader.map
+
+# simulation
+sim/obj_dir/
+sim/out/
+sim/roms/
+sim/*.img
+sim/*.hex
+sim/*.ROM
+sim/tests/*.bin
+sim/tests/*.o
+sim/tests/wdata.inc
+sim/tests/*.DSK
+
+# ISE build (everything but the Makefile)
+build/*
+!build/Makefile
+hwtest/

@@ -1,0 +1,1813 @@
+
+Merging program properties
+
+Removed property 0xc0000002 to merge /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o (not found) and /usr/lib/gcc/x86_64-linux-gnu/12/crtbeginS.o (0x3)
+Removed property 0xc0000002 to merge /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o (not found) and /usr/lib/gcc/x86_64-linux-gnu/12/crtendS.o (0x3)
+
+As-needed library included to satisfy reference by file (symbol)
+
+libc.so.6                     build/GccUnixR/directiv.o (fgetc@@GLIBC_2.2.5)
+
+Discarded input sections
+
+ .note.GNU-stack
+                0x0000000000000000        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crti.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/crtbeginS.o
+ .note.gnu.property
+                0x0000000000000000       0x20 /usr/lib/gcc/x86_64-linux-gnu/12/crtbeginS.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/main.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/apiemu.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/assemble.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/assume.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/atofloat.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/backptch.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/bin.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/branch.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/cmdline.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/codegen.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/coff.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/condasm.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/context.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/cpumodel.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/data.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/dbgcv.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/dbgdw.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/directiv.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/elf.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/end.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/equate.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/errmsg.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/expans.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/expreval.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/extern.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/fastpass.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/fixup.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/fpfixup.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/hll.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/input.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/invoke.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/label.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/linnum.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/listing.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/logmsg.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/loop.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/lqueue.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/macro.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/mangle.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/memalloc.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/msgtext.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/omf.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/omffixup.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/omfint.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/option.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/parser.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/posndir.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/preproc.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/proc.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/queue.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/reswords.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/safeseh.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/segment.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/simsegm.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/string.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/symbols.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/tbyte.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/tokenize.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 build/GccUnixR/types.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/crtendS.o
+ .note.gnu.property
+                0x0000000000000000       0x20 /usr/lib/gcc/x86_64-linux-gnu/12/crtendS.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crtn.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crti.o
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/crtbeginS.o
+LOAD build/GccUnixR/main.o
+LOAD build/GccUnixR/apiemu.o
+LOAD build/GccUnixR/assemble.o
+LOAD build/GccUnixR/assume.o
+LOAD build/GccUnixR/atofloat.o
+LOAD build/GccUnixR/backptch.o
+LOAD build/GccUnixR/bin.o
+LOAD build/GccUnixR/branch.o
+LOAD build/GccUnixR/cmdline.o
+LOAD build/GccUnixR/codegen.o
+LOAD build/GccUnixR/coff.o
+LOAD build/GccUnixR/condasm.o
+LOAD build/GccUnixR/context.o
+LOAD build/GccUnixR/cpumodel.o
+LOAD build/GccUnixR/data.o
+LOAD build/GccUnixR/dbgcv.o
+LOAD build/GccUnixR/dbgdw.o
+LOAD build/GccUnixR/directiv.o
+LOAD build/GccUnixR/elf.o
+LOAD build/GccUnixR/end.o
+LOAD build/GccUnixR/equate.o
+LOAD build/GccUnixR/errmsg.o
+LOAD build/GccUnixR/expans.o
+LOAD build/GccUnixR/expreval.o
+LOAD build/GccUnixR/extern.o
+LOAD build/GccUnixR/fastpass.o
+LOAD build/GccUnixR/fixup.o
+LOAD build/GccUnixR/fpfixup.o
+LOAD build/GccUnixR/hll.o
+LOAD build/GccUnixR/input.o
+LOAD build/GccUnixR/invoke.o
+LOAD build/GccUnixR/label.o
+LOAD build/GccUnixR/linnum.o
+LOAD build/GccUnixR/listing.o
+LOAD build/GccUnixR/logmsg.o
+LOAD build/GccUnixR/loop.o
+LOAD build/GccUnixR/lqueue.o
+LOAD build/GccUnixR/macro.o
+LOAD build/GccUnixR/mangle.o
+LOAD build/GccUnixR/memalloc.o
+LOAD build/GccUnixR/msgtext.o
+LOAD build/GccUnixR/omf.o
+LOAD build/GccUnixR/omffixup.o
+LOAD build/GccUnixR/omfint.o
+LOAD build/GccUnixR/option.o
+LOAD build/GccUnixR/parser.o
+LOAD build/GccUnixR/posndir.o
+LOAD build/GccUnixR/preproc.o
+LOAD build/GccUnixR/proc.o
+LOAD build/GccUnixR/queue.o
+LOAD build/GccUnixR/reswords.o
+LOAD build/GccUnixR/safeseh.o
+LOAD build/GccUnixR/segment.o
+LOAD build/GccUnixR/simsegm.o
+LOAD build/GccUnixR/string.o
+LOAD build/GccUnixR/symbols.o
+LOAD build/GccUnixR/tbyte.o
+LOAD build/GccUnixR/tokenize.o
+LOAD build/GccUnixR/types.o
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/libgcc.a
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/libgcc_s.so
+START GROUP
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/libgcc_s.so.1
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/libgcc.a
+END GROUP
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/libc.so
+START GROUP
+LOAD /lib/x86_64-linux-gnu/libc.so.6
+LOAD /usr/lib/x86_64-linux-gnu/libc_nonshared.a
+LOAD /lib64/ld-linux-x86-64.so.2
+END GROUP
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/libgcc.a
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/libgcc_s.so
+START GROUP
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/libgcc_s.so.1
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/libgcc.a
+END GROUP
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/crtendS.o
+LOAD /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crtn.o
+                [!provide]                        PROVIDE (__executable_start = SEGMENT_START ("text-segment", 0x0))
+                0x0000000000000318                . = (SEGMENT_START ("text-segment", 0x0) + SIZEOF_HEADERS)
+
+.interp         0x0000000000000318       0x1c
+ *(.interp)
+ .interp        0x0000000000000318       0x1c /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+
+.note.gnu.property
+                0x0000000000000338       0x20
+ .note.gnu.property
+                0x0000000000000338       0x20 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+
+.note.gnu.build-id
+                0x0000000000000358       0x24
+ *(.note.gnu.build-id)
+ .note.gnu.build-id
+                0x0000000000000358       0x24 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+
+.note.ABI-tag   0x000000000000037c       0x20
+ .note.ABI-tag  0x000000000000037c       0x20 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+
+.hash
+ *(.hash)
+
+.gnu.hash       0x00000000000003a0       0x38
+ *(.gnu.hash)
+ .gnu.hash      0x00000000000003a0       0x38 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+
+.dynsym         0x00000000000003d8      0x5a0
+ *(.dynsym)
+ .dynsym        0x00000000000003d8      0x5a0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+
+.dynstr         0x0000000000000978      0x229
+ *(.dynstr)
+ .dynstr        0x0000000000000978      0x229 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+
+.gnu.version    0x0000000000000ba2       0x78
+ *(.gnu.version)
+ .gnu.version   0x0000000000000ba2       0x78 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+
+.gnu.version_d  0x0000000000000c20        0x0
+ *(.gnu.version_d)
+ .gnu.version_d
+                0x0000000000000c20        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+
+.gnu.version_r  0x0000000000000c20       0x60
+ *(.gnu.version_r)
+ .gnu.version_r
+                0x0000000000000c20       0x60 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+
+.rela.dyn       0x0000000000000c80     0x5340
+ *(.rela.init)
+ *(.rela.text .rela.text.* .rela.gnu.linkonce.t.*)
+ .rela.text     0x0000000000000c80        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ *(.rela.fini)
+ *(.rela.rodata .rela.rodata.* .rela.gnu.linkonce.r.*)
+ *(.rela.data .rela.data.* .rela.gnu.linkonce.d.*)
+ .rela.data.rel.ro
+                0x0000000000000c80      0x780 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ .rela.data.rel.local
+                0x0000000000001400       0x18 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ .rela.data.rel.ro.local
+                0x0000000000001418     0x4aa0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ *(.rela.tdata .rela.tdata.* .rela.gnu.linkonce.td.*)
+ *(.rela.tbss .rela.tbss.* .rela.gnu.linkonce.tb.*)
+ *(.rela.ctors)
+ *(.rela.dtors)
+ *(.rela.got)
+ .rela.got      0x0000000000005eb8       0xa8 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ *(.rela.bss .rela.bss.* .rela.gnu.linkonce.b.*)
+ .rela.bss      0x0000000000005f60       0x30 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ *(.rela.ldata .rela.ldata.* .rela.gnu.linkonce.l.*)
+ *(.rela.lbss .rela.lbss.* .rela.gnu.linkonce.lb.*)
+ *(.rela.lrodata .rela.lrodata.* .rela.gnu.linkonce.lr.*)
+ *(.rela.ifunc)
+ .rela.ifunc    0x0000000000005f90        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ .rela.fini_array
+                0x0000000000005f90       0x18 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ .rela.init_array
+                0x0000000000005fa8       0x18 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+
+.rela.plt       0x0000000000005fc0      0x4b0
+ *(.rela.plt)
+ .rela.plt      0x0000000000005fc0      0x4b0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ *(.rela.iplt)
+
+.relr.dyn
+ *(.relr.dyn)
+                0x0000000000007000                . = ALIGN (CONSTANT (MAXPAGESIZE))
+
+.init           0x0000000000007000       0x17
+ *(SORT_NONE(.init))
+ .init          0x0000000000007000       0x12 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crti.o
+                0x0000000000007000                _init
+ .init          0x0000000000007012        0x5 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crtn.o
+
+.plt            0x0000000000007020      0x330
+ *(.plt)
+ .plt           0x0000000000007020      0x330 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+                0x0000000000007030                getenv@@GLIBC_2.2.5
+                0x0000000000007040                free@@GLIBC_2.2.5
+                0x0000000000007050                putchar@@GLIBC_2.2.5
+                0x0000000000007060                strcasecmp@@GLIBC_2.2.5
+                0x0000000000007070                localtime@@GLIBC_2.2.5
+                0x0000000000007080                __errno_location@@GLIBC_2.2.5
+                0x0000000000007090                strncpy@@GLIBC_2.2.5
+                0x00000000000070a0                remove@@GLIBC_2.2.5
+                0x00000000000070b0                strcpy@@GLIBC_2.2.5
+                0x00000000000070c0                puts@@GLIBC_2.2.5
+                0x00000000000070d0                qsort@@GLIBC_2.2.5
+                0x00000000000070e0                fread@@GLIBC_2.2.5
+                0x00000000000070f0                strtod@@GLIBC_2.2.5
+                0x0000000000007100                clock@@GLIBC_2.2.5
+                0x0000000000007110                fclose@@GLIBC_2.2.5
+                0x0000000000007120                stpcpy@@GLIBC_2.2.5
+                0x0000000000007130                strlen@@GLIBC_2.2.5
+                0x0000000000007140                mmap@@GLIBC_2.2.5
+                0x0000000000007150                strchr@@GLIBC_2.2.5
+                0x0000000000007160                printf@@GLIBC_2.2.5
+                0x0000000000007170                rewind@@GLIBC_2.2.5
+                0x0000000000007180                ftruncate@@GLIBC_2.2.5
+                0x0000000000007190                memset@@GLIBC_2.2.5
+                0x00000000000071a0                fgetc@@GLIBC_2.2.5
+                0x00000000000071b0                _setjmp@@GLIBC_2.2.5
+                0x00000000000071c0                strcmp@@GLIBC_2.2.5
+                0x00000000000071d0                signal@@GLIBC_2.2.5
+                0x00000000000071e0                ftell@@GLIBC_2.2.5
+                0x00000000000071f0                feof@@GLIBC_2.2.5
+                0x0000000000007200                stat@@GLIBC_2.33
+                0x0000000000007210                memcpy@@GLIBC_2.14
+                0x0000000000007220                time@@GLIBC_2.2.5
+                0x0000000000007230                fileno@@GLIBC_2.2.5
+                0x0000000000007240                malloc@@GLIBC_2.2.5
+                0x0000000000007250                fflush@@GLIBC_2.2.5
+                0x0000000000007260                fseek@@GLIBC_2.2.5
+                0x0000000000007270                munmap@@GLIBC_2.2.5
+                0x0000000000007280                longjmp@@GLIBC_2.2.5
+                0x0000000000007290                memmove@@GLIBC_2.2.5
+                0x00000000000072a0                vsprintf@@GLIBC_2.2.5
+                0x00000000000072b0                fopen@@GLIBC_2.2.5
+                0x00000000000072c0                vfprintf@@GLIBC_2.2.5
+                0x00000000000072d0                strcat@@GLIBC_2.2.5
+                0x00000000000072e0                sprintf@@GLIBC_2.2.5
+                0x00000000000072f0                exit@@GLIBC_2.2.5
+                0x0000000000007300                fwrite@@GLIBC_2.2.5
+                0x0000000000007310                getc@@GLIBC_2.2.5
+                0x0000000000007320                strstr@@GLIBC_2.2.5
+                0x0000000000007330                __ctype_tolower_loc@@GLIBC_2.3
+                0x0000000000007340                __ctype_b_loc@@GLIBC_2.3
+ *(.iplt)
+
+.plt.got        0x0000000000007350       0x18
+ *(.plt.got)
+ .plt.got       0x0000000000007350       0x18 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+                0x0000000000007350                memcmp@@GLIBC_2.2.5
+                0x0000000000007358                strncasecmp@@GLIBC_2.2.5
+                0x0000000000007360                __cxa_finalize@@GLIBC_2.2.5
+
+.plt.sec
+ *(.plt.sec)
+
+.text           0x0000000000007370    0x43132
+ *(.text.unlikely .text.*_unlikely .text.unlikely.*)
+ .text.unlikely
+                0x0000000000007370        0xa build/GccUnixR/macro.o
+ .text.unlikely
+                0x000000000000737a       0x34 build/GccUnixR/symbols.o
+ .text.unlikely
+                0x00000000000073ae       0x20 build/GccUnixR/types.o
+ *(.text.exit .text.exit.*)
+ *(.text.startup .text.startup.*)
+ *fill*         0x00000000000073ce        0x2 
+ .text.startup  0x00000000000073d0       0xe4 build/GccUnixR/main.o
+                0x00000000000073d0                main
+ *(.text.hot .text.hot.*)
+ *(SORT_BY_NAME(.text.sorted.*))
+ *(.text .stub .text.* .gnu.linkonce.t.*)
+ *fill*         0x00000000000074b4        0xc 
+ .text          0x00000000000074c0       0x22 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+                0x00000000000074c0                _start
+ .text          0x00000000000074e2        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crti.o
+ *fill*         0x00000000000074e2        0xe 
+ .text          0x00000000000074f0       0xb9 /usr/lib/gcc/x86_64-linux-gnu/12/crtbeginS.o
+ *fill*         0x00000000000075a9        0x7 
+ .text          0x00000000000075b0       0x22 build/GccUnixR/main.o
+ *fill*         0x00000000000075d2        0xe 
+ .text          0x00000000000075e0       0x2b build/GccUnixR/apiemu.o
+                0x00000000000075e0                strupr
+ *fill*         0x000000000000760b        0x5 
+ .text          0x0000000000007610     0x1700 build/GccUnixR/assemble.o
+                0x0000000000007940                ConvertSectionName
+                0x0000000000007a80                OutputByte
+                0x0000000000007b20                FillDataBytes
+                0x0000000000007b70                OutputBytes
+                0x0000000000007c40                SetCurrOffset
+                0x0000000000007d10                WritePreprocessedLine
+                0x0000000000007da0                SetMasm510
+                0x0000000000007e20                close_files
+                0x0000000000007f40                AssembleModule
+ .text          0x0000000000008d10      0xde1 build/GccUnixR/assume.o
+                0x0000000000008d10                SetSegAssumeTable
+                0x0000000000008d60                GetSegAssumeTable
+                0x0000000000008db0                SetStdAssumeTable
+                0x0000000000008f00                GetStdAssumeTable
+                0x0000000000009020                AssumeSaveState
+                0x0000000000009090                AssumeInit
+                0x0000000000009180                ModelAssumeInit
+                0x0000000000009240                GetStdAssume
+                0x0000000000009270                GetStdAssumeEx
+                0x0000000000009290                AssumeDirective
+                0x00000000000098b0                search_assume
+                0x0000000000009990                GetOverrideAssume
+                0x00000000000099c0                GetOfssizeAssume
+                0x0000000000009a20                GetAssume
+ *fill*         0x0000000000009af1        0xf 
+ .text          0x0000000000009b00      0x1dd build/GccUnixR/atofloat.o
+                0x0000000000009b00                atofloat
+ *fill*         0x0000000000009cdd        0x3 
+ .text          0x0000000000009ce0      0x1fe build/GccUnixR/backptch.o
+                0x0000000000009ce0                BackPatch
+ *fill*         0x0000000000009ede        0x2 
+ .text          0x0000000000009ee0     0x388a build/GccUnixR/bin.o
+                0x000000000000d570                pe_create_PE_header
+                0x000000000000d710                bin_init
+ *fill*         0x000000000000d76a        0x6 
+ .text          0x000000000000d770      0xe24 build/GccUnixR/branch.o
+                0x000000000000d820                process_branch
+ *fill*         0x000000000000e594        0xc 
+ .text          0x000000000000e5a0      0xf46 build/GccUnixR/cmdline.o
+                0x000000000000f080                ParseCmdline
+                0x000000000000f450                CmdlineFini
+ *fill*         0x000000000000f4e6        0xa 
+ .text          0x000000000000f4f0     0x1356 build/GccUnixR/codegen.o
+                0x0000000000010680                codegen
+ *fill*         0x0000000000010846        0xa 
+ .text          0x0000000000010850     0x22cf build/GccUnixR/coff.o
+                0x0000000000012b10                coff_init
+ *fill*         0x0000000000012b1f        0x1 
+ .text          0x0000000000012b20     0x104f build/GccUnixR/condasm.o
+                0x0000000000012ba0                conditional_assembly_prepare
+                0x0000000000012d00                CondAsmDirective
+                0x00000000000133c0                ErrorDirective
+                0x0000000000013b00                CondCheckOpen
+                0x0000000000013b30                GetIfNestLevel
+                0x0000000000013b40                SetIfNestLevel
+                0x0000000000013b50                CondInit
+ *fill*         0x0000000000013b6f        0x1 
+ .text          0x0000000000013b70      0x5f7 build/GccUnixR/context.o
+                0x0000000000013b70                ContextDirective
+                0x0000000000013ff0                ContextSaveState
+                0x00000000000140a0                ContextInit
+ *fill*         0x0000000000014167        0x9 
+ .text          0x0000000000014170      0x8d0 build/GccUnixR/cpumodel.o
+                0x0000000000014400                ModelDirective
+                0x0000000000014790                SetCPU
+                0x0000000000014a00                CpuDirective
+ .text          0x0000000000014a40     0x2468 build/GccUnixR/data.o
+                0x0000000000014a40                InitStructuredVar
+                0x00000000000167b0                data_dir
+ *fill*         0x0000000000016ea8        0x8 
+ .text          0x0000000000016eb0     0x1c15 build/GccUnixR/dbgcv.o
+                0x0000000000017a80                cv_write_debug_tables
+ *fill*         0x0000000000018ac5        0xb 
+ .text          0x0000000000018ad0      0x6e9 build/GccUnixR/dbgdw.o
+                0x0000000000018c70                dwarf_create_sections
+ *fill*         0x00000000000191b9        0x7 
+ .text          0x00000000000191c0      0x932 build/GccUnixR/directiv.o
+                0x00000000000191c0                StubDir
+                0x00000000000191d0                IncludeDirective
+                0x00000000000192c0                IncBinDirective
+                0x00000000000195a0                AliasDirective
+                0x0000000000019780                RadixDirective
+                0x0000000000019880                SegOrderDirective
+                0x0000000000019920                EchoDirective
+                0x0000000000019960                NameDirective
+                0x00000000000199c0                IncludeLibDirective
+ *fill*         0x0000000000019af2        0xe 
+ .text          0x0000000000019b00     0x1a06 build/GccUnixR/elf.o
+                0x000000000001b4f0                elf_init
+ *fill*         0x000000000001b506        0xa 
+ .text          0x000000000001b510      0x5e9 build/GccUnixR/end.o
+                0x000000000001b510                StartupExitDirective
+                0x000000000001b880                EndDirective
+ *fill*         0x000000000001baf9        0x7 
+ .text          0x000000000001bb00      0x938 build/GccUnixR/equate.o
+                0x000000000001bc00                EqualSgnDirective
+                0x000000000001bf60                CreateVariable
+                0x000000000001c040                CreateConstant
+                0x000000000001c3e0                EquDirective
+ *fill*         0x000000000001c438        0x8 
+ .text          0x000000000001c440      0x8ce build/GccUnixR/errmsg.o
+                0x000000000001c670                write_logo
+                0x000000000001c6c0                PrintUsage
+                0x000000000001c770                ErrnoStr
+                0x000000000001c7b0                Fatal
+                0x000000000001c8a0                EmitErr
+                0x000000000001cb00                PrintNote
+                0x000000000001cbd0                EmitWarn
+                0x000000000001cce0                EmitError
+                0x000000000001ccf0                WriteError
+ *fill*         0x000000000001cd0e        0x2 
+ .text          0x000000000001cd10     0x3021 build/GccUnixR/expans.o
+                0x000000000001cfe0                myltoa
+                0x000000000001d090                ExpandLine
+                0x000000000001d540                ExpandText
+                0x000000000001dbe0                RunMacro
+                0x000000000001fb90                ExpandLineItems
+                0x000000000001fc80                ExpandLiterals
+ *fill*         0x000000000001fd31        0xf 
+ .text          0x000000000001fd40     0x4662 build/GccUnixR/expreval.o
+                0x0000000000021710                myatoi128
+                0x0000000000024110                EvalOperand
+                0x0000000000024330                EmitConstError
+                0x0000000000024380                ExprEvalInit
+ *fill*         0x00000000000243a2        0xe 
+ .text          0x00000000000243b0     0x1a49 build/GccUnixR/extern.o
+                0x0000000000024700                ExterndefDirective
+                0x0000000000024e80                ProtoDirective
+                0x0000000000024f00                MakeExtern
+                0x0000000000024fd0                ExternDirective
+                0x00000000000255a0                CommDirective
+                0x0000000000025a80                AddPublicData
+                0x0000000000025a90                FreePubQueue
+                0x0000000000025aa0                PublicDirective
+ *fill*         0x0000000000025df9        0x7 
+ .text          0x0000000000025e00      0x678 build/GccUnixR/fastpass.o
+                0x0000000000025e00                StoreLine
+                0x0000000000026050                DefSavedState
+                0x0000000000026080                SkipSavedState
+                0x0000000000026090                SaveVariableState
+                0x0000000000026100                RestoreState
+                0x00000000000261a0                ListGetItem
+                0x00000000000261e0                ListNextGenCode
+                0x0000000000026230                ListAddItem
+                0x00000000000262c0                ListUpdateItem
+                0x00000000000262e0                ListAddSubItem
+                0x0000000000026370                ListUpdateSubItem
+                0x00000000000263e0                ListFlushAll
+                0x0000000000026450                FastpassInit
+ *fill*         0x0000000000026478        0x8 
+ .text          0x0000000000026480      0x365 build/GccUnixR/fixup.o
+                0x0000000000026480                FixupCreate
+                0x0000000000026560                FixupRelease
+                0x0000000000026590                SetFixupFrame
+                0x0000000000026690                store_fixup
+ *fill*         0x00000000000267e5        0xb 
+ .text          0x00000000000267f0      0x179 build/GccUnixR/fpfixup.o
+                0x00000000000267f0                AddFloatingPointEmulationFixup
+ *fill*         0x0000000000026969        0x7 
+ .text          0x0000000000026970     0x204b build/GccUnixR/hll.o
+                0x0000000000027b40                HllStartDir
+                0x0000000000027f40                HllEndDir
+                0x0000000000028590                HllExitDir
+                0x0000000000028980                HllCheckOpen
+                0x00000000000289b0                HllInit
+ *fill*         0x00000000000289bb        0x5 
+ .text          0x00000000000289c0      0xd0c build/GccUnixR/input.o
+                0x0000000000028ac0                GetFNamePart
+                0x0000000000028af0                GetExtPart
+                0x0000000000028b40                GetFName
+                0x0000000000028b50                ClearSrcStack
+                0x0000000000028bc0                UpdateLineNumber
+                0x0000000000028bf0                GetLineNumber
+                0x0000000000028c20                PushMacro
+                0x0000000000028c70                get_curr_srcfile
+                0x0000000000028ca0                set_curr_srcfile
+                0x0000000000028cc0                SetLineNumber
+                0x0000000000028cd0                GetCurrSrcPos
+                0x0000000000028d30                print_source_nesting_structure
+                0x0000000000028e70                SearchFile
+                0x00000000000291a0                GetTextLine
+                0x0000000000029340                AddStringToIncludePath
+                0x0000000000029420                PushInputStatus
+                0x00000000000294f0                PopInputStatus
+                0x0000000000029580                InputInit
+                0x0000000000029650                InputPassInit
+                0x0000000000029680                InputFini
+ *fill*         0x00000000000296cc        0x4 
+ .text          0x00000000000296d0     0x3953 build/GccUnixR/invoke.o
+                0x000000000002c900                InvokeDirective
+ *fill*         0x000000000002d023        0xd 
+ .text          0x000000000002d030      0x5a7 build/GccUnixR/label.o
+                0x000000000002d030                LabelInit
+                0x000000000002d040                GetAnonymousLabel
+                0x000000000002d060                CreateLabel
+                0x000000000002d380                LabelDirective
+ *fill*         0x000000000002d5d7        0x9 
+ .text          0x000000000002d5e0      0x446 build/GccUnixR/linnum.o
+                0x000000000002d690                AddLinnumDataRef
+                0x000000000002d9d0                QueueDeleteLinnum
+                0x000000000002d9f0                LinnumFini
+                0x000000000002da10                LinnumInit
+ *fill*         0x000000000002da26        0xa 
+ .text          0x000000000002da30     0x2c07 build/GccUnixR/listing.o
+                0x000000000002dd90                LstPrintf
+                0x000000000002de40                LstWrite
+                0x000000000002eb80                LstWriteSrcLine
+                0x000000000002fb20                LstWriteCRef
+                0x0000000000030230                ListingDirective
+                0x0000000000030590                ListMacroDirective
+                0x00000000000305d0                LstInit
+ *fill*         0x0000000000030637        0x9 
+ .text          0x0000000000030640      0x1c0 build/GccUnixR/logmsg.o
+                0x0000000000030640                DoDebugMsg
+                0x0000000000030710                DoDebugMsg1
+ .text          0x0000000000030800      0x8ae build/GccUnixR/loop.o
+                0x0000000000030800                LoopDirective
+ *fill*         0x00000000000310ae        0x2 
+ .text          0x00000000000310b0      0x395 build/GccUnixR/lqueue.o
+                0x00000000000310b0                DeleteLineQueue
+                0x00000000000310e0                AddLineQueue
+                0x0000000000031150                AddLineQueueX
+                0x00000000000313a0                RunLineQueue
+ *fill*         0x0000000000031445        0xb 
+ .text          0x0000000000031450     0x15fa build/GccUnixR/macro.o
+                0x0000000000031500                fill_placeholders
+                0x0000000000031660                StoreMacro
+                0x0000000000032690                CreateMacro
+                0x00000000000326e0                ReleaseMacroData
+                0x0000000000032730                MacroDir
+                0x0000000000032890                PurgeDirective
+                0x0000000000032980                MacroInit
+ *fill*         0x0000000000032a4a        0x6 
+ .text          0x0000000000032a50      0x658 build/GccUnixR/mangle.o
+                0x0000000000033010                Mangle
+                0x00000000000330a0                SetMangler
+ *fill*         0x00000000000330a8        0x8 
+ .text          0x00000000000330b0      0x155 build/GccUnixR/memalloc.o
+                0x00000000000330b0                MemInit
+                0x00000000000330d0                MemFini
+                0x0000000000033100                LclAlloc
+                0x00000000000331d0                MemAlloc
+                0x0000000000033200                MemFree
+ *fill*         0x0000000000033205        0xb 
+ .text          0x0000000000033210       0x3f build/GccUnixR/msgtext.o
+                0x0000000000033210                MsgGetEx
+ *fill*         0x000000000003324f        0x1 
+ .text          0x0000000000033250     0x1f4d build/GccUnixR/omf.o
+                0x0000000000034e30                omf_GetGrpIdx
+                0x0000000000034e40                omf_OutSelect
+                0x0000000000034ff0                omf_FlushCurrSeg
+                0x0000000000035020                omf_check_flush
+                0x0000000000035140                omf_set_filepos
+                0x0000000000035160                omf_init
+ *fill*         0x000000000003519d        0x3 
+ .text          0x00000000000351a0      0x505 build/GccUnixR/omffixup.o
+                0x0000000000035260                OmfFixGenFixModend
+                0x0000000000035310                OmfFixGenFix
+ *fill*         0x00000000000356a5        0xb 
+ .text          0x00000000000356b0      0xab5 build/GccUnixR/omfint.o
+                0x0000000000036130                omf_write_record
+ *fill*         0x0000000000036165        0xb 
+ .text          0x0000000000036170     0x134b build/GccUnixR/option.o
+                0x0000000000037340                OptionDirective
+ *fill*         0x00000000000374bb        0x5 
+ .text          0x00000000000374c0     0x4b99 build/GccUnixR/parser.o
+                0x0000000000037ca0                sym_add_table
+                0x0000000000037ce0                sym_remove_table
+                0x0000000000037d40                sym_ext2int
+                0x0000000000037dd0                GetLangType
+                0x0000000000037e10                SizeFromRegister
+                0x0000000000037e60                SizeFromMemtype
+                0x0000000000038180                MemtypeFromSize
+                0x00000000000381c0                OperandSize
+                0x0000000000038280                set_frame
+                0x00000000000382a0                set_frame2
+                0x00000000000382c0                SetSegOverride
+                0x00000000000395f0                idata_fixup
+                0x000000000003a160                ParseLine
+                0x000000000003bfe0                ProcessFile
+ *fill*         0x000000000003c059        0x7 
+ .text          0x000000000003c060      0x536 build/GccUnixR/posndir.o
+                0x000000000003c190                OrgDirective
+                0x000000000003c310                AlignCurrOffset
+                0x000000000003c340                AlignDirective
+ *fill*         0x000000000003c596        0xa 
+ .text          0x000000000003c5a0      0x331 build/GccUnixR/preproc.o
+                0x000000000003c5a0                WriteCodeLabel
+                0x000000000003c670                PreprocessLine
+ *fill*         0x000000000003c8d1        0xf 
+ .text          0x000000000003c8e0     0x4955 build/GccUnixR/proc.o
+                0x000000000003db00                LocalDir
+                0x000000000003ded0                UpdateStackBase
+                0x000000000003df10                UpdateProcStatus
+                0x000000000003df30                ParseProc
+                0x000000000003f190                CreateProc
+                0x000000000003f2d0                DeleteProc
+                0x000000000003f310                ProcDir
+                0x000000000003f840                CopyPrototype
+                0x000000000003f980                EndpDir
+                0x000000000003fa00                ExcFrameDirective
+                0x00000000000400f0                ProcCheckOpen
+                0x0000000000040140                write_prologue
+                0x0000000000040910                RetInstr
+                0x00000000000411d0                ProcInit
+ *fill*         0x0000000000041235        0xb 
+ .text          0x0000000000041240       0x9a build/GccUnixR/queue.o
+                0x0000000000041240                QEnqueue
+                0x0000000000041280                QAddItem
+ *fill*         0x00000000000412da        0x6 
+ .text          0x00000000000412e0      0xaf0 build/GccUnixR/reswords.o
+                0x00000000000414a0                FindResWord
+                0x0000000000041580                RenameKeyword
+                0x00000000000417c0                Set64Bit
+                0x0000000000041ac0                DisableKeyword
+                0x0000000000041b30                IsKeywordDisabled
+                0x0000000000041bc0                GetResWName
+                0x0000000000041c70                ResWordsInit
+                0x0000000000041d10                ResWordsFini
+ .text          0x0000000000041dd0      0x18c build/GccUnixR/safeseh.o
+                0x0000000000041dd0                SafeSEHDirective
+ *fill*         0x0000000000041f5c        0x4 
+ .text          0x0000000000041f60     0x2082 build/GccUnixR/segment.o
+                0x0000000000042360                IsOfsSize
+                0x00000000000423d0                UpdateCurPC
+                0x0000000000042440                GetCurrOffset
+                0x0000000000042460                GetCurrSegAlign
+                0x00000000000424a0                DeleteGroup
+                0x00000000000424b0                GrpDir
+                0x00000000000427c0                UpdateWordSize
+                0x00000000000427d0                SetOfssize
+                0x0000000000042860                DefineFlatGroup
+                0x00000000000428b0                GetSegIdx
+                0x00000000000428c0                GetGroup
+                0x00000000000428e0                GetSymOfssize
+                0x0000000000042950                SetSymSegOfs
+                0x0000000000042970                TypeFromClassName
+                0x0000000000042b50                CreateIntSegment
+                0x0000000000042c70                EndsDir
+                0x0000000000042d10                SegmentDir
+                0x0000000000043ae0                SortSegments
+                0x0000000000043c70                SegmentModuleExit
+                0x0000000000043cd0                SegmentFini
+                0x0000000000043d10                SegmentInit
+                0x0000000000043f90                SegmentSaveState
+ *fill*         0x0000000000043fe2        0xe 
+ .text          0x0000000000043ff0      0x9e1 build/GccUnixR/simsegm.o
+                0x00000000000441c0                SimGetSegName
+                0x00000000000441d0                GetCodeClass
+                0x00000000000441f0                SimplifiedSegDir
+                0x00000000000447c0                SetModelDefaultSegNames
+                0x00000000000448c0                ModelSimSegmInit
+                0x00000000000449a0                ModelSimSegmExit
+ *fill*         0x00000000000449d1        0xf 
+ .text          0x00000000000449e0      0xeed build/GccUnixR/string.o
+                0x0000000000044a90                TextItemError
+                0x0000000000044af0                CatStrDir
+                0x0000000000044cb0                SetTextMacro
+                0x0000000000044e30                AddPredefinedText
+                0x0000000000044e80                SubStrDir
+                0x00000000000451b0                SizeStrDir
+                0x0000000000045240                InStrDir
+                0x0000000000045490                GetNumber
+                0x0000000000045750                StringInit
+ *fill*         0x00000000000458cd        0x3 
+ .text          0x00000000000458d0      0xa4f build/GccUnixR/symbols.o
+                0x00000000000458d0                SymSetCmpFunc
+                0x0000000000045900                SymClearLocal
+                0x0000000000045920                SymGetLocal
+                0x0000000000045960                SymSetLocal
+                0x0000000000045a00                SymAlloc
+                0x0000000000045b10                SymFind
+                0x0000000000045cc0                SymLookup
+                0x0000000000045cf0                SymLookupLocal
+                0x0000000000045d70                SymFree
+                0x0000000000045df0                SymAddLocal
+                0x0000000000045ee0                SymAddGlobal
+                0x0000000000045f30                SymCreate
+                0x0000000000045f80                SymLCreate
+                0x0000000000045fd0                SymMakeAllSymbolsPublic
+                0x0000000000046050                SymFini
+                0x0000000000046060                SymInit
+                0x0000000000046210                SymPassInit
+                0x0000000000046270                SymGetCount
+                0x0000000000046280                SymGetAll
+                0x00000000000462c0                SymEnum
+ *fill*         0x000000000004631f        0x1 
+ .text          0x0000000000046320      0x8c0 build/GccUnixR/tbyte.o
+                0x0000000000046380                strtotb
+ .text          0x0000000000046be0     0x1762 build/GccUnixR/tokenize.o
+                0x0000000000046fa0                GetToken
+                0x0000000000047d50                Tokenize
+ *fill*         0x0000000000048342        0xe 
+ .text          0x0000000000048350     0x2152 build/GccUnixR/types.o
+                0x00000000000483e0                TypesInit
+                0x0000000000048400                CreateTypeSymbol
+                0x0000000000048480                SearchNameInStruct
+                0x0000000000048630                StructDirective
+                0x0000000000048b30                CreateStructField
+                0x0000000000048fe0                EndstructDirective
+                0x0000000000049320                AlignInStruct
+                0x0000000000049350                UpdateStructSize
+                0x0000000000049390                SetStructCurrentOffset
+                0x00000000000493d0                GetQualifiedType
+                0x0000000000049860                TypedefDirective
+                0x0000000000049d00                RecordDirective
+                0x000000000004a480                DeleteType
+ .text          0x000000000004a4a2        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/crtendS.o
+ .text          0x000000000004a4a2        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crtn.o
+ *(.gnu.warning)
+
+.fini           0x000000000004a4a4        0x9
+ *(SORT_NONE(.fini))
+ .fini          0x000000000004a4a4        0x4 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crti.o
+                0x000000000004a4a4                _fini
+ .fini          0x000000000004a4a8        0x5 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crtn.o
+                [!provide]                        PROVIDE (__etext = .)
+                [!provide]                        PROVIDE (_etext = .)
+                [!provide]                        PROVIDE (etext = .)
+                0x000000000004b000                . = ALIGN (CONSTANT (MAXPAGESIZE))
+                0x000000000004b000                . = SEGMENT_START ("rodata-segment", (ALIGN (CONSTANT (MAXPAGESIZE)) + (. & (CONSTANT (MAXPAGESIZE) - 0x1))))
+
+.rodata         0x000000000004b000     0xc628
+ *(.rodata .rodata.* .gnu.linkonce.r.*)
+ .rodata.cst4   0x000000000004b000        0x4 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+                0x000000000004b000                _IO_stdin_used
+ .rodata.str1.1
+                0x000000000004b004        0x6 build/GccUnixR/main.o
+                                          0xc (size before relaxing)
+ .rodata.str1.1
+                0x000000000004b00a       0x73 build/GccUnixR/assemble.o
+                                         0x8c (size before relaxing)
+ *fill*         0x000000000004b07d        0x3 
+ .rodata        0x000000000004b080       0x10 build/GccUnixR/assemble.o
+ .rodata.str1.1
+                0x000000000004b090       0x18 build/GccUnixR/assume.o
+                                         0x19 (size before relaxing)
+ .rodata.str1.8
+                0x000000000004b0a8       0x27 build/GccUnixR/assume.o
+ *fill*         0x000000000004b0cf        0x1 
+ .rodata        0x000000000004b0d0       0x38 build/GccUnixR/assume.o
+                0x000000000004b0d0                szDgroup
+ .rodata.cst8   0x000000000004b108       0x10 build/GccUnixR/atofloat.o
+ *fill*         0x000000000004b118        0x8 
+ .rodata.cst16  0x000000000004b120       0x10 build/GccUnixR/atofloat.o
+ .rodata.str1.1
+                0x000000000004b130      0x30a build/GccUnixR/bin.o
+                                        0x330 (size before relaxing)
+ *fill*         0x000000000004b43a        0x6 
+ .rodata.str1.8
+                0x000000000004b440       0x85 build/GccUnixR/bin.o
+ *fill*         0x000000000004b4c5       0x1b 
+ .rodata        0x000000000004b4e0      0x538 build/GccUnixR/bin.o
+ .rodata.str1.1
+                0x000000000004ba18      0x138 build/GccUnixR/cmdline.o
+                                        0x157 (size before relaxing)
+ *fill*         0x000000000004bb50       0x10 
+ .rodata        0x000000000004bb60       0x2c build/GccUnixR/cmdline.o
+ .rodata.cst2   0x000000000004bb8c        0x6 build/GccUnixR/cmdline.o
+ *fill*         0x000000000004bb92        0x2 
+ .rodata        0x000000000004bb94       0x91 build/GccUnixR/codegen.o
+                0x000000000004bc1e                szNull
+ .rodata.str1.1
+                0x000000000004bc25       0x66 build/GccUnixR/coff.o
+                                         0x6d (size before relaxing)
+ *fill*         0x000000000004bc8b        0x5 
+ .rodata        0x000000000004bc90       0x91 build/GccUnixR/coff.o
+ *fill*         0x000000000004bd21        0xf 
+ .rodata.cst16  0x000000000004bd30       0x30 build/GccUnixR/coff.o
+ .rodata.cst4   0x000000000004bd60        0x4 build/GccUnixR/coff.o
+ .rodata.cst2   0x000000000004bd64        0x2 build/GccUnixR/coff.o
+ *fill*         0x000000000004bd66        0x2 
+ .rodata        0x000000000004bd68       0x38 build/GccUnixR/condasm.o
+ .rodata.str1.1
+                0x000000000004bda0        0x8 build/GccUnixR/condasm.o
+ *fill*         0x000000000004bda8        0x8 
+ .rodata        0x000000000004bdb0       0xa8 build/GccUnixR/context.o
+ .rodata.str1.1
+                0x000000000004be58       0x24 build/GccUnixR/context.o
+                                         0x28 (size before relaxing)
+ .rodata.str1.1
+                0x000000000004be7c       0xa5 build/GccUnixR/cpumodel.o
+                                         0xb0 (size before relaxing)
+ *fill*         0x000000000004bf21        0xf 
+ .rodata        0x000000000004bf30       0x28 build/GccUnixR/cpumodel.o
+                0x000000000004bf30                elf64_fmtopt
+                0x000000000004bf40                coff64_fmtopt
+ .rodata.str1.1
+                0x000000000004bf58        0x2 build/GccUnixR/data.o
+                                          0xc (size before relaxing)
+ *fill*         0x000000000004bf5a        0x6 
+ .rodata        0x000000000004bf60       0xa0 build/GccUnixR/data.o
+ .rodata.cst8   0x000000000004c000        0x8 build/GccUnixR/data.o
+ .rodata.str1.1
+                0x000000000004c008       0x13 build/GccUnixR/dbgcv.o
+ *fill*         0x000000000004c01b        0x5 
+ .rodata        0x000000000004c020       0x10 build/GccUnixR/dbgcv.o
+ .rodata.cst4   0x000000000004c030        0xc build/GccUnixR/dbgcv.o
+ .rodata.str1.1
+                0x000000000004c03c       0x2c build/GccUnixR/dbgdw.o
+ .rodata        0x000000000004c068        0xf build/GccUnixR/dbgdw.o
+ *fill*         0x000000000004c077        0x1 
+ .rodata.cst2   0x000000000004c078        0x4 build/GccUnixR/dbgdw.o
+                                          0x6 (size before relaxing)
+ .rodata.str1.1
+                0x000000000004c07c       0x43 build/GccUnixR/elf.o
+                                         0x71 (size before relaxing)
+ *fill*         0x000000000004c0bf        0x1 
+ .rodata        0x000000000004c0c0       0x6c build/GccUnixR/elf.o
+ *fill*         0x000000000004c12c        0x4 
+ .rodata.cst8   0x000000000004c130       0x10 build/GccUnixR/elf.o
+ .rodata.cst2   0x000000000004c140        0x2 build/GccUnixR/elf.o
+                                          0x4 (size before relaxing)
+ *fill*         0x000000000004c142        0xe 
+ .rodata.cst16  0x000000000004c150       0x20 build/GccUnixR/elf.o
+ .rodata.cst4   0x000000000004c170        0x4 build/GccUnixR/elf.o
+ .rodata.str1.1
+                0x000000000004c174       0xab build/GccUnixR/end.o
+                                         0xb4 (size before relaxing)
+ *fill*         0x000000000004c21f        0x1 
+ .rodata        0x000000000004c220        0x9 build/GccUnixR/end.o
+ *fill*         0x000000000004c229        0x7 
+ .rodata.cst8   0x000000000004c230        0x8 build/GccUnixR/end.o
+ *fill*         0x000000000004c238        0x8 
+ .rodata        0x000000000004c240       0x38 build/GccUnixR/equate.o
+                0x000000000004c240                minintvalues
+                0x000000000004c260                maxintvalues
+ .rodata.str1.1
+                0x000000000004c278       0x23 build/GccUnixR/errmsg.o
+                                         0x33 (size before relaxing)
+ *fill*         0x000000000004c29b        0x5 
+ .rodata        0x000000000004c2a0      0xbf4 build/GccUnixR/errmsg.o
+ *fill*         0x000000000004ce94        0xc 
+ .rodata        0x000000000004cea0       0xc0 build/GccUnixR/expans.o
+ .rodata.str1.1
+                0x000000000004cf60        0x1 build/GccUnixR/expans.o
+ .rodata.cst2   0x000000000004cf60        0x2 build/GccUnixR/expans.o
+ *fill*         0x000000000004cf62        0x2 
+ .rodata        0x000000000004cf64      0x274 build/GccUnixR/expreval.o
+ .rodata.str1.1
+                0x000000000004d1d8        0x3 build/GccUnixR/expreval.o
+                                          0x4 (size before relaxing)
+ *fill*         0x000000000004d1db        0x1 
+ .rodata.cst2   0x000000000004d1dc        0x8 build/GccUnixR/expreval.o
+ .rodata.str1.1
+                0x000000000004d1e4        0xb build/GccUnixR/extern.o
+                                          0xd (size before relaxing)
+ .rodata        0x000000000004d1ef        0x5 build/GccUnixR/extern.o
+ .rodata.str1.1
+                0x000000000004d1f4        0x4 build/GccUnixR/fastpass.o
+                                          0x8 (size before relaxing)
+ .rodata        0x000000000004d1f8        0x8 build/GccUnixR/fpfixup.o
+ .rodata.str1.1
+                0x000000000004d200       0x7a build/GccUnixR/hll.o
+                                         0x82 (size before relaxing)
+ *fill*         0x000000000004d27a        0x6 
+ .rodata        0x000000000004d280       0xef build/GccUnixR/hll.o
+ *fill*         0x000000000004d36f        0x1 
+ .rodata.cst2   0x000000000004d370        0x4 build/GccUnixR/hll.o
+ .rodata.str1.1
+                0x000000000004d374       0x1a build/GccUnixR/input.o
+                                         0x1e (size before relaxing)
+ .rodata.str1.1
+                0x000000000004d38e      0x277 build/GccUnixR/invoke.o
+                                        0x280 (size before relaxing)
+ *fill*         0x000000000004d605        0x3 
+ .rodata.str1.8
+                0x000000000004d608       0x3f build/GccUnixR/invoke.o
+ *fill*         0x000000000004d647       0x19 
+ .rodata        0x000000000004d660       0xa4 build/GccUnixR/invoke.o
+ .rodata.str1.1
+                0x000000000004d704        0x8 build/GccUnixR/label.o
+ .rodata.str1.1
+                0x000000000004d70c        0x8 build/GccUnixR/linnum.o
+ .rodata.str1.1
+                0x000000000004d714      0x325 build/GccUnixR/listing.o
+                                        0x39c (size before relaxing)
+ *fill*         0x000000000004da39        0x7 
+ .rodata        0x000000000004da40      0x1a1 build/GccUnixR/listing.o
+ *fill*         0x000000000004dbe1        0x7 
+ .rodata.str1.8
+                0x000000000004dbe8      0x2ea build/GccUnixR/listing.o
+ *fill*         0x000000000004ded2        0xe 
+ .rodata.cst16  0x000000000004dee0       0x10 build/GccUnixR/listing.o
+ .rodata.cst2   0x000000000004def0        0x4 build/GccUnixR/listing.o
+ .rodata.str1.1
+                0x000000000004def4        0x7 build/GccUnixR/logmsg.o
+ .rodata.str1.1
+                0x000000000004defb        0x1 build/GccUnixR/loop.o
+ *fill*         0x000000000004defb        0x1 
+ .rodata        0x000000000004defc       0x54 build/GccUnixR/lqueue.o
+ .rodata.str1.1
+                0x000000000004df50       0x26 build/GccUnixR/macro.o
+                                         0x29 (size before relaxing)
+ *fill*         0x000000000004df76        0x2 
+ .rodata        0x000000000004df78       0x78 build/GccUnixR/macro.o
+ .rodata.cst2   0x000000000004dff0        0x2 build/GccUnixR/macro.o
+ .rodata.str1.1
+                0x000000000004dff2        0xe build/GccUnixR/mangle.o
+ .rodata.cst2   0x000000000004e000        0x2 build/GccUnixR/mangle.o
+ .rodata.str1.1
+                0x000000000004e002      0x969 build/GccUnixR/msgtext.o
+                                        0x973 (size before relaxing)
+ *fill*         0x000000000004e96b        0x5 
+ .rodata        0x000000000004e970        0xc build/GccUnixR/msgtext.o
+                0x000000000004e970                szCVCompiler
+ *fill*         0x000000000004e97c        0x4 
+ .rodata.str1.8
+                0x000000000004e980     0x1d39 build/GccUnixR/msgtext.o
+ .rodata.str1.1
+                0x00000000000506b9       0x26 build/GccUnixR/omf.o
+                                         0x27 (size before relaxing)
+ *fill*         0x00000000000506df        0x1 
+ .rodata.cst2   0x00000000000506e0       0x24 build/GccUnixR/omf.o
+                                         0x26 (size before relaxing)
+ *fill*         0x0000000000050704        0x4 
+ .rodata.cst8   0x0000000000050708       0x10 build/GccUnixR/omf.o
+ .rodata        0x0000000000050718       0x30 build/GccUnixR/omffixup.o
+ .rodata.str1.1
+                0x0000000000050748        0xd build/GccUnixR/omfint.o
+ *fill*         0x0000000000050755        0xb 
+ .rodata        0x0000000000050760       0x26 build/GccUnixR/omfint.o
+ .rodata.str1.1
+                0x0000000000050786      0x180 build/GccUnixR/option.o
+                                        0x1dc (size before relaxing)
+ .rodata.str1.1
+                0x0000000000050906        0x5 build/GccUnixR/parser.o
+                                         0x15 (size before relaxing)
+ *fill*         0x000000000005090b        0x1 
+ .rodata        0x000000000005090c      0x3d0 build/GccUnixR/parser.o
+ *fill*         0x0000000000050cdc        0x4 
+ .rodata.cst8   0x0000000000050ce0        0x8 build/GccUnixR/parser.o
+ *fill*         0x0000000000050ce8        0x8 
+ .rodata        0x0000000000050cf0       0x44 build/GccUnixR/posndir.o
+ .rodata.str1.1
+                0x0000000000050d34      0x179 build/GccUnixR/proc.o
+                                        0x1df (size before relaxing)
+ *fill*         0x0000000000050ead        0x3 
+ .rodata.str1.8
+                0x0000000000050eb0       0xd3 build/GccUnixR/proc.o
+ *fill*         0x0000000000050f83        0xd 
+ .rodata        0x0000000000050f90       0x9c build/GccUnixR/proc.o
+                0x0000000000050fb0                stackreg
+ .rodata.cst2   0x000000000005102c        0x2 build/GccUnixR/proc.o
+ *fill*         0x000000000005102e        0x2 
+ .rodata.cst8   0x0000000000051030        0x8 build/GccUnixR/proc.o
+ *fill*         0x0000000000051038        0x8 
+ .rodata        0x0000000000051040     0x5f90 build/GccUnixR/reswords.o
+                0x0000000000051080                vex_flags
+                0x0000000000053040                opnd_clstab
+                0x00000000000538a0                SpecialTable
+                0x0000000000054a20                InstrTable
+ .rodata.cst4   0x0000000000056fd0       0x30 build/GccUnixR/reswords.o
+ .rodata.str1.1
+                0x0000000000057000        0xd build/GccUnixR/safeseh.o
+ .rodata.str1.1
+                0x0000000000057000       0x78 build/GccUnixR/segment.o
+                                         0xca (size before relaxing)
+ *fill*         0x0000000000057078        0x8 
+ .rodata        0x0000000000057080       0xd6 build/GccUnixR/segment.o
+ .rodata.cst2   0x0000000000057156        0x2 build/GccUnixR/segment.o
+ .rodata.str1.1
+                0x0000000000057156       0x43 build/GccUnixR/simsegm.o
+                                         0xa8 (size before relaxing)
+ *fill*         0x0000000000057199        0x3 
+ .rodata        0x000000000005719c       0x1c build/GccUnixR/simsegm.o
+ .rodata.str1.1
+                0x00000000000571b8       0x20 build/GccUnixR/string.o
+ .rodata.cst2   0x00000000000571d8        0x2 build/GccUnixR/string.o
+ .rodata.cst4   0x00000000000571d8        0x8 build/GccUnixR/string.o
+ .rodata.str1.1
+                0x00000000000571e0       0x6c build/GccUnixR/symbols.o
+                                         0x6f (size before relaxing)
+ .rodata        0x000000000005724c       0x28 build/GccUnixR/symbols.o
+ *fill*         0x0000000000057274        0xc 
+ .rodata        0x0000000000057280      0x1b0 build/GccUnixR/tbyte.o
+ .rodata.str1.1
+                0x0000000000057430        0xd build/GccUnixR/tokenize.o
+                                         0x19 (size before relaxing)
+ *fill*         0x000000000005743d        0x3 
+ .rodata        0x0000000000057440      0x170 build/GccUnixR/tokenize.o
+ .rodata.cst2   0x00000000000575b0        0x4 build/GccUnixR/tokenize.o
+ *fill*         0x00000000000575b4        0xc 
+ .rodata.cst16  0x00000000000575c0       0x10 build/GccUnixR/tokenize.o
+ .rodata.str1.1
+                0x00000000000575d0        0x1 build/GccUnixR/types.o
+ .rodata        0x00000000000575d0       0x4a build/GccUnixR/types.o
+ *fill*         0x000000000005761a        0x6 
+ .rodata.cst8   0x0000000000057620        0x8 build/GccUnixR/types.o
+
+.rodata1
+ *(.rodata1)
+
+.eh_frame_hdr   0x0000000000057628     0x11e4
+ *(.eh_frame_hdr)
+ .eh_frame_hdr  0x0000000000057628     0x11e4 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+                0x0000000000057628                __GNU_EH_FRAME_HDR
+ *(.eh_frame_entry .eh_frame_entry.*)
+
+.eh_frame       0x0000000000058810     0x6e30
+ *(.eh_frame)
+ .eh_frame      0x0000000000058810       0x30 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+                                         0x2c (size before relaxing)
+ *fill*         0x0000000000058840        0x0 
+ .eh_frame      0x0000000000058840       0x40 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ .eh_frame      0x0000000000058880       0x18 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+                                         0x30 (size before relaxing)
+ .eh_frame      0x0000000000058898       0x50 build/GccUnixR/main.o
+                                         0x68 (size before relaxing)
+ .eh_frame      0x00000000000588e8       0x18 build/GccUnixR/apiemu.o
+                                         0x30 (size before relaxing)
+ .eh_frame      0x0000000000058900      0x218 build/GccUnixR/assemble.o
+                                        0x230 (size before relaxing)
+ .eh_frame      0x0000000000058b18      0x1d8 build/GccUnixR/assume.o
+                                        0x1f0 (size before relaxing)
+ .eh_frame      0x0000000000058cf0       0x88 build/GccUnixR/atofloat.o
+                                         0xa0 (size before relaxing)
+ .eh_frame      0x0000000000058d78       0x40 build/GccUnixR/backptch.o
+                                         0x58 (size before relaxing)
+ .eh_frame      0x0000000000058db8      0x310 build/GccUnixR/bin.o
+                                        0x328 (size before relaxing)
+ .eh_frame      0x00000000000590c8       0xe0 build/GccUnixR/branch.o
+                                         0xf8 (size before relaxing)
+ .eh_frame      0x00000000000591a8      0x4a8 build/GccUnixR/cmdline.o
+                                        0x4c0 (size before relaxing)
+ .eh_frame      0x0000000000059650      0x158 build/GccUnixR/codegen.o
+                                        0x170 (size before relaxing)
+ .eh_frame      0x00000000000597a8       0xf0 build/GccUnixR/coff.o
+                                        0x108 (size before relaxing)
+ .eh_frame      0x0000000000059898      0x150 build/GccUnixR/condasm.o
+                                        0x168 (size before relaxing)
+ .eh_frame      0x00000000000599e8       0xa8 build/GccUnixR/context.o
+                                         0xc0 (size before relaxing)
+ .eh_frame      0x0000000000059a90       0xf0 build/GccUnixR/cpumodel.o
+                                        0x108 (size before relaxing)
+ .eh_frame      0x0000000000059b80      0x1e8 build/GccUnixR/data.o
+                                        0x200 (size before relaxing)
+ .eh_frame      0x0000000000059d68      0x258 build/GccUnixR/dbgcv.o
+                                        0x270 (size before relaxing)
+ .eh_frame      0x0000000000059fc0       0x78 build/GccUnixR/dbgdw.o
+                                         0x90 (size before relaxing)
+ .eh_frame      0x000000000005a038      0x210 build/GccUnixR/directiv.o
+                                        0x228 (size before relaxing)
+ .eh_frame      0x000000000005a248      0x148 build/GccUnixR/elf.o
+                                        0x160 (size before relaxing)
+ .eh_frame      0x000000000005a390       0xc0 build/GccUnixR/end.o
+                                         0xd8 (size before relaxing)
+ .eh_frame      0x000000000005a450      0x100 build/GccUnixR/equate.o
+                                        0x118 (size before relaxing)
+ .eh_frame      0x000000000005a550      0x1c0 build/GccUnixR/errmsg.o
+                                        0x1d8 (size before relaxing)
+ .eh_frame      0x000000000005a710      0x2e8 build/GccUnixR/expans.o
+                                        0x300 (size before relaxing)
+ .eh_frame      0x000000000005a9f8      0x450 build/GccUnixR/expreval.o
+                                        0x468 (size before relaxing)
+ .eh_frame      0x000000000005ae48      0x350 build/GccUnixR/extern.o
+                                        0x368 (size before relaxing)
+ .eh_frame      0x000000000005b198      0x1f0 build/GccUnixR/fastpass.o
+                                        0x208 (size before relaxing)
+ .eh_frame      0x000000000005b388       0x90 build/GccUnixR/fixup.o
+                                         0xa8 (size before relaxing)
+ .eh_frame      0x000000000005b418       0x48 build/GccUnixR/fpfixup.o
+                                         0x60 (size before relaxing)
+ .eh_frame      0x000000000005b460      0x460 build/GccUnixR/hll.o
+                                        0x478 (size before relaxing)
+ .eh_frame      0x000000000005b8c0      0x300 build/GccUnixR/input.o
+                                        0x318 (size before relaxing)
+ .eh_frame      0x000000000005bbc0      0x278 build/GccUnixR/invoke.o
+                                        0x290 (size before relaxing)
+ .eh_frame      0x000000000005be38       0xb8 build/GccUnixR/label.o
+                                         0xd0 (size before relaxing)
+ .eh_frame      0x000000000005bef0       0xa8 build/GccUnixR/linnum.o
+                                         0xc0 (size before relaxing)
+ .eh_frame      0x000000000005bf98      0x428 build/GccUnixR/listing.o
+                                        0x440 (size before relaxing)
+ .eh_frame      0x000000000005c3c0       0x48 build/GccUnixR/logmsg.o
+                                         0x60 (size before relaxing)
+ .eh_frame      0x000000000005c408       0x30 build/GccUnixR/loop.o
+                                         0x48 (size before relaxing)
+ .eh_frame      0x000000000005c438       0xd8 build/GccUnixR/lqueue.o
+                                         0xf0 (size before relaxing)
+ .eh_frame      0x000000000005c510      0x1c0 build/GccUnixR/macro.o
+                                        0x1d8 (size before relaxing)
+ .eh_frame      0x000000000005c6d0       0xc0 build/GccUnixR/mangle.o
+                                         0xd8 (size before relaxing)
+ .eh_frame      0x000000000005c790       0x90 build/GccUnixR/memalloc.o
+                                         0xa8 (size before relaxing)
+ .eh_frame      0x000000000005c820       0x20 build/GccUnixR/msgtext.o
+                                         0x38 (size before relaxing)
+ .eh_frame      0x000000000005c840      0x410 build/GccUnixR/omf.o
+                                        0x428 (size before relaxing)
+ .eh_frame      0x000000000005cc50       0x98 build/GccUnixR/omffixup.o
+                                         0xb0 (size before relaxing)
+ .eh_frame      0x000000000005cce8      0x1a0 build/GccUnixR/omfint.o
+                                        0x1b8 (size before relaxing)
+ .eh_frame      0x000000000005ce88      0x720 build/GccUnixR/option.o
+                                        0x738 (size before relaxing)
+ .eh_frame      0x000000000005d5a8      0x488 build/GccUnixR/parser.o
+                                        0x4a0 (size before relaxing)
+ .eh_frame      0x000000000005da30       0xd8 build/GccUnixR/posndir.o
+                                         0xf0 (size before relaxing)
+ .eh_frame      0x000000000005db08       0xb8 build/GccUnixR/preproc.o
+                                         0xd0 (size before relaxing)
+ .eh_frame      0x000000000005dbc0      0x6a8 build/GccUnixR/proc.o
+                                        0x6c0 (size before relaxing)
+ .eh_frame      0x000000000005e268       0x48 build/GccUnixR/queue.o
+                                         0x60 (size before relaxing)
+ .eh_frame      0x000000000005e2b0      0x210 build/GccUnixR/reswords.o
+                                        0x228 (size before relaxing)
+ .eh_frame      0x000000000005e4c0       0x48 build/GccUnixR/safeseh.o
+                                         0x60 (size before relaxing)
+ .eh_frame      0x000000000005e508      0x468 build/GccUnixR/segment.o
+                                        0x480 (size before relaxing)
+ .eh_frame      0x000000000005e970      0x140 build/GccUnixR/simsegm.o
+                                        0x158 (size before relaxing)
+ .eh_frame      0x000000000005eab0      0x328 build/GccUnixR/string.o
+                                        0x340 (size before relaxing)
+ .eh_frame      0x000000000005edd8      0x2b8 build/GccUnixR/symbols.o
+                                        0x2d0 (size before relaxing)
+ .eh_frame      0x000000000005f090       0x68 build/GccUnixR/tbyte.o
+                                         0x80 (size before relaxing)
+ .eh_frame      0x000000000005f0f8      0x1a0 build/GccUnixR/tokenize.o
+                                        0x1b8 (size before relaxing)
+ .eh_frame      0x000000000005f298      0x3a4 build/GccUnixR/types.o
+                                        0x3c0 (size before relaxing)
+ .eh_frame      0x000000000005f63c        0x4 /usr/lib/gcc/x86_64-linux-gnu/12/crtendS.o
+ *(.eh_frame.*)
+
+.sframe         0x000000000005f640        0x0
+ *(.sframe)
+ .sframe        0x000000000005f640        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ *(.sframe.*)
+
+.gcc_except_table
+ *(.gcc_except_table .gcc_except_table.*)
+
+.gnu_extab
+ *(.gnu_extab*)
+
+.exception_ranges
+ *(.exception_ranges*)
+                0x0000000000060cb0                . = DATA_SEGMENT_ALIGN (CONSTANT (MAXPAGESIZE), CONSTANT (COMMONPAGESIZE))
+
+.eh_frame
+ *(.eh_frame)
+ *(.eh_frame.*)
+
+.sframe
+ *(.sframe)
+ *(.sframe.*)
+
+.gnu_extab
+ *(.gnu_extab)
+
+.gcc_except_table
+ *(.gcc_except_table .gcc_except_table.*)
+
+.exception_ranges
+ *(.exception_ranges*)
+
+.tdata          0x0000000000060cb0        0x0
+                [!provide]                        PROVIDE (__tdata_start = .)
+ *(.tdata .tdata.* .gnu.linkonce.td.*)
+
+.tbss
+ *(.tbss .tbss.* .gnu.linkonce.tb.*)
+ *(.tcommon)
+
+.preinit_array  0x0000000000060cb0        0x0
+                [!provide]                        PROVIDE (__preinit_array_start = .)
+ *(.preinit_array)
+                [!provide]                        PROVIDE (__preinit_array_end = .)
+
+.init_array     0x0000000000060cb0        0x8
+                [!provide]                        PROVIDE (__init_array_start = .)
+ *(SORT_BY_INIT_PRIORITY(.init_array.*) SORT_BY_INIT_PRIORITY(.ctors.*))
+ *(.init_array EXCLUDE_FILE(*crtend?.o *crtend.o *crtbegin?.o *crtbegin.o) .ctors)
+ .init_array    0x0000000000060cb0        0x8 /usr/lib/gcc/x86_64-linux-gnu/12/crtbeginS.o
+                [!provide]                        PROVIDE (__init_array_end = .)
+
+.fini_array     0x0000000000060cb8        0x8
+                [!provide]                        PROVIDE (__fini_array_start = .)
+ *(SORT_BY_INIT_PRIORITY(.fini_array.*) SORT_BY_INIT_PRIORITY(.dtors.*))
+ *(.fini_array EXCLUDE_FILE(*crtend?.o *crtend.o *crtbegin?.o *crtbegin.o) .dtors)
+ .fini_array    0x0000000000060cb8        0x8 /usr/lib/gcc/x86_64-linux-gnu/12/crtbeginS.o
+                [!provide]                        PROVIDE (__fini_array_end = .)
+
+.ctors
+ *crtbegin.o(.ctors)
+ *crtbegin?.o(.ctors)
+ *(EXCLUDE_FILE(*crtend?.o *crtend.o) .ctors)
+ *(SORT_BY_NAME(.ctors.*))
+ *(.ctors)
+
+.dtors
+ *crtbegin.o(.dtors)
+ *crtbegin?.o(.dtors)
+ *(EXCLUDE_FILE(*crtend?.o *crtend.o) .dtors)
+ *(SORT_BY_NAME(.dtors.*))
+ *(.dtors)
+
+.jcr
+ *(.jcr)
+
+.data.rel.ro    0x0000000000060cc0     0x2110
+ *(.data.rel.ro.local* .gnu.linkonce.d.rel.ro.local.*)
+ .data.rel.ro.local
+                0x0000000000060cc0       0x60 build/GccUnixR/assemble.o
+ .data.rel.ro.local
+                0x0000000000060d20       0x70 build/GccUnixR/bin.o
+ *fill*         0x0000000000060d90       0x10 
+ .data.rel.ro.local
+                0x0000000000060da0      0x7e0 build/GccUnixR/cmdline.o
+ .data.rel.ro.local
+                0x0000000000061580       0x30 build/GccUnixR/context.o
+ *fill*         0x00000000000615b0       0x10 
+ .data.rel.ro.local
+                0x00000000000615c0       0x58 build/GccUnixR/cpumodel.o
+                0x00000000000615e0                ModelToken
+ *fill*         0x0000000000061618        0x8 
+ .data.rel.ro.local
+                0x0000000000061620       0x18 build/GccUnixR/dbgdw.o
+ *fill*         0x0000000000061638        0x8 
+ .data.rel.ro.local
+                0x0000000000061640       0x90 build/GccUnixR/elf.o
+ *fill*         0x00000000000616d0       0x10 
+ .data.rel.ro.local
+                0x00000000000616e0      0x1c0 build/GccUnixR/end.o
+ .data.rel.ro.local
+                0x00000000000618a0       0xb0 build/GccUnixR/expreval.o
+ *fill*         0x0000000000061950       0x10 
+ .data.rel.ro.local
+                0x0000000000061960       0x48 build/GccUnixR/invoke.o
+ *fill*         0x00000000000619a8       0x18 
+ .data.rel.ro.local
+                0x00000000000619c0      0x2c8 build/GccUnixR/listing.o
+ *fill*         0x0000000000061c88        0x8 
+ .data.rel.ro.local
+                0x0000000000061c90       0x18 build/GccUnixR/mangle.o
+ *fill*         0x0000000000061ca8       0x18 
+ .data.rel.ro.local
+                0x0000000000061cc0      0x908 build/GccUnixR/msgtext.o
+ *fill*         0x00000000000625c8       0x18 
+ .data.rel.ro.local
+                0x00000000000625e0       0x50 build/GccUnixR/omfint.o
+ *fill*         0x0000000000062630       0x10 
+ .data.rel.ro.local
+                0x0000000000062640      0x260 build/GccUnixR/option.o
+ .data.rel.ro.local
+                0x00000000000628a0       0x18 build/GccUnixR/posndir.o
+ *fill*         0x00000000000628b8        0x8 
+ .data.rel.ro.local
+                0x00000000000628c0       0x50 build/GccUnixR/proc.o
+ *fill*         0x0000000000062910       0x10 
+ .data.rel.ro.local
+                0x0000000000062920       0xd8 build/GccUnixR/segment.o
+ *fill*         0x00000000000629f8        0x8 
+ .data.rel.ro.local
+                0x0000000000062a00       0xb8 build/GccUnixR/simsegm.o
+ *(.data.rel.ro .data.rel.ro.* .gnu.linkonce.d.rel.ro.*)
+ .data.rel.ro   0x0000000000062ab8        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ *fill*         0x0000000000062ab8        0x8 
+ .data.rel.ro   0x0000000000062ac0       0x40 build/GccUnixR/assemble.o
+ .data.rel.ro   0x0000000000062b00      0x1b0 build/GccUnixR/directiv.o
+                0x0000000000062b00                directive_tab
+ *fill*         0x0000000000062cb0       0x10 
+ .data.rel.ro   0x0000000000062cc0      0x110 build/GccUnixR/symbols.o
+
+.dynamic        0x0000000000062dd0      0x1e0
+ *(.dynamic)
+ .dynamic       0x0000000000062dd0      0x1e0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+                0x0000000000062dd0                _DYNAMIC
+
+.got            0x0000000000062fb0       0x38
+ *(.got)
+ .got           0x0000000000062fb0       0x38 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ *(.igot)
+                0x0000000000062fe8                . = DATA_SEGMENT_RELRO_END (., (SIZEOF (.got.plt) >= 0x18)?0x18:0x0)
+
+.got.plt        0x0000000000062fe8      0x1a8
+ *(.got.plt)
+ .got.plt       0x0000000000062fe8      0x1a8 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+                0x0000000000062fe8                _GLOBAL_OFFSET_TABLE_
+ *(.igot.plt)
+
+.data           0x00000000000631a0     0x5e00
+ *(.data .data.* .gnu.linkonce.d.*)
+ .data          0x00000000000631a0        0x4 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+                0x00000000000631a0                data_start
+                0x00000000000631a0                __data_start
+ .data          0x00000000000631a4        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crti.o
+ .data          0x00000000000631a4        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/crtbeginS.o
+ *fill*         0x00000000000631a4        0x4 
+ .data.rel.local
+                0x00000000000631a8        0x8 /usr/lib/gcc/x86_64-linux-gnu/12/crtbeginS.o
+                0x00000000000631a8                __dso_handle
+ .data          0x00000000000631b0        0x0 build/GccUnixR/main.o
+ .data          0x00000000000631b0        0x0 build/GccUnixR/apiemu.o
+ .data          0x00000000000631b0        0x1 build/GccUnixR/assemble.o
+ .data          0x00000000000631b1        0x0 build/GccUnixR/assume.o
+ .data          0x00000000000631b1        0x0 build/GccUnixR/atofloat.o
+ .data          0x00000000000631b1        0x0 build/GccUnixR/backptch.o
+ .data          0x00000000000631b1        0x0 build/GccUnixR/bin.o
+ .data          0x00000000000631b1        0x0 build/GccUnixR/branch.o
+ *fill*         0x00000000000631b1        0xf 
+ .data          0x00000000000631c0       0xb8 build/GccUnixR/cmdline.o
+                0x00000000000631c0                Options
+ .data          0x0000000000063278        0x0 build/GccUnixR/codegen.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/coff.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/condasm.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/context.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/cpumodel.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/data.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/dbgcv.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/dbgdw.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/directiv.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/elf.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/end.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/equate.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/errmsg.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/expans.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/expreval.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/extern.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/fastpass.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/fixup.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/fpfixup.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/hll.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/input.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/invoke.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/label.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/linnum.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/listing.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/logmsg.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/loop.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/lqueue.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/macro.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/mangle.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/memalloc.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/msgtext.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/omf.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/omffixup.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/omfint.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/option.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/parser.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/posndir.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/preproc.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/proc.o
+ .data          0x0000000000063278        0x0 build/GccUnixR/queue.o
+ *fill*         0x0000000000063278        0x8 
+ .data          0x0000000000063280     0x5d20 build/GccUnixR/reswords.o
+                0x0000000000063280                ResWordTable
+                0x00000000000687e0                optable_idx
+ .data          0x0000000000068fa0        0x0 build/GccUnixR/safeseh.o
+ .data          0x0000000000068fa0        0x0 build/GccUnixR/segment.o
+ .data          0x0000000000068fa0        0x0 build/GccUnixR/simsegm.o
+ .data          0x0000000000068fa0        0x0 build/GccUnixR/string.o
+ .data          0x0000000000068fa0        0x0 build/GccUnixR/symbols.o
+ .data          0x0000000000068fa0        0x0 build/GccUnixR/tbyte.o
+ .data          0x0000000000068fa0        0x0 build/GccUnixR/tokenize.o
+ .data          0x0000000000068fa0        0x0 build/GccUnixR/types.o
+ .data          0x0000000000068fa0        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/crtendS.o
+ .data          0x0000000000068fa0        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crtn.o
+
+.tm_clone_table
+                0x0000000000068fa0        0x0
+ .tm_clone_table
+                0x0000000000068fa0        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/crtbeginS.o
+ .tm_clone_table
+                0x0000000000068fa0        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/crtendS.o
+
+.data1
+ *(.data1)
+                0x0000000000068fa0                _edata = .
+                [!provide]                        PROVIDE (edata = .)
+                0x0000000000068fa0                . = .
+                0x0000000000068fa0                __bss_start = .
+
+.bss            0x0000000000068fa0    0x13ed8
+ *(.dynbss)
+ .dynbss        0x0000000000068fa0       0x28 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+                0x0000000000068fa0                stdout@@GLIBC_2.2.5
+                0x0000000000068fc0                stderr@@GLIBC_2.2.5
+ *(.bss .bss.* .gnu.linkonce.b.*)
+ .bss           0x0000000000068fc8        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o
+ .bss           0x0000000000068fc8        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crti.o
+ .bss           0x0000000000068fc8        0x1 /usr/lib/gcc/x86_64-linux-gnu/12/crtbeginS.o
+ .bss           0x0000000000068fc9        0x0 build/GccUnixR/main.o
+ .bss           0x0000000000068fc9        0x0 build/GccUnixR/apiemu.o
+ *fill*         0x0000000000068fc9       0x17 
+ .bss           0x0000000000068fe0     0x1328 build/GccUnixR/assemble.o
+                0x0000000000068fe0                Parse_Pass
+                0x0000000000069000                ModuleInfo
+                0x000000000006a240                jmpenv
+ *fill*         0x000000000006a308       0x18 
+ .bss           0x000000000006a320      0x4c0 build/GccUnixR/assume.o
+                0x000000000006a320                StdAssumeTable
+                0x000000000006a420                SegAssumeTable
+ .bss           0x000000000006a7e0        0x0 build/GccUnixR/atofloat.o
+ .bss           0x000000000006a7e0        0x0 build/GccUnixR/backptch.o
+ .bss           0x000000000006a7e0        0x0 build/GccUnixR/bin.o
+ .bss           0x000000000006a7e0        0x0 build/GccUnixR/branch.o
+ .bss           0x000000000006a7e0      0x144 build/GccUnixR/cmdline.o
+                0x000000000006a7e0                DefaultDir
+ .bss           0x000000000006a924        0x0 build/GccUnixR/codegen.o
+ *fill*         0x000000000006a924       0x1c 
+ .bss           0x000000000006a940      0x420 build/GccUnixR/coff.o
+ .bss           0x000000000006ad60       0x10 build/GccUnixR/condasm.o
+                0x000000000006ad60                CurrIfState
+ .bss           0x000000000006ad70        0x0 build/GccUnixR/context.o
+ .bss           0x000000000006ad70       0x10 build/GccUnixR/cpumodel.o
+                0x000000000006ad70                sym_Cpu
+                0x000000000006ad78                sym_Interface
+ .bss           0x000000000006ad80        0x0 build/GccUnixR/data.o
+ .bss           0x000000000006ad80        0x0 build/GccUnixR/dbgcv.o
+ .bss           0x000000000006ad80        0x0 build/GccUnixR/dbgdw.o
+ .bss           0x000000000006ad80        0x0 build/GccUnixR/directiv.o
+ .bss           0x000000000006ad80        0x0 build/GccUnixR/elf.o
+ .bss           0x000000000006ad80        0x0 build/GccUnixR/end.o
+ .bss           0x000000000006ad80        0x0 build/GccUnixR/equate.o
+ .bss           0x000000000006ad80       0x40 build/GccUnixR/errmsg.o
+                0x000000000006ad80                banner_printed
+ .bss           0x000000000006adc0        0x4 build/GccUnixR/expans.o
+                0x000000000006adc0                MacroLocals
+ *fill*         0x000000000006adc4        0x4 
+ .bss           0x000000000006adc8       0x20 build/GccUnixR/expreval.o
+ .bss           0x000000000006ade8        0x0 build/GccUnixR/extern.o
+ *fill*         0x000000000006ade8       0x18 
+ .bss           0x000000000006ae00     0x1118 build/GccUnixR/fastpass.o
+                0x000000000006ae00                UseSavedState
+                0x000000000006ae01                StoreState
+                0x000000000006ae08                LineStoreCurr
+ .bss           0x000000000006bf18        0x3 build/GccUnixR/fixup.o
+                0x000000000006bf18                Frame_Datum
+                0x000000000006bf1a                Frame_Type
+ .bss           0x000000000006bf1b        0x0 build/GccUnixR/fpfixup.o
+ .bss           0x000000000006bf1b        0x0 build/GccUnixR/hll.o
+ *fill*         0x000000000006bf1b        0x5 
+ .bss           0x000000000006bf20       0x30 build/GccUnixR/input.o
+                0x000000000006bf20                token_stringbuf
+                0x000000000006bf28                LineCur
+                0x000000000006bf30                FileCur
+                0x000000000006bf38                commentbuffer
+ .bss           0x000000000006bf50        0x8 build/GccUnixR/invoke.o
+ .bss           0x000000000006bf58        0x0 build/GccUnixR/label.o
+ .bss           0x000000000006bf58       0x10 build/GccUnixR/linnum.o
+ .bss           0x000000000006bf68        0x4 build/GccUnixR/listing.o
+ .bss           0x000000000006bf6c        0x0 build/GccUnixR/logmsg.o
+ .bss           0x000000000006bf6c        0x0 build/GccUnixR/loop.o
+ .bss           0x000000000006bf6c        0x0 build/GccUnixR/lqueue.o
+ .bss           0x000000000006bf6c        0x0 build/GccUnixR/macro.o
+ .bss           0x000000000006bf6c        0x0 build/GccUnixR/mangle.o
+ *fill*         0x000000000006bf6c        0x4 
+ .bss           0x000000000006bf70       0x18 build/GccUnixR/memalloc.o
+ .bss           0x000000000006bf88        0x0 build/GccUnixR/msgtext.o
+ *fill*         0x000000000006bf88       0x18 
+ .bss           0x000000000006bfa0       0x50 build/GccUnixR/omf.o
+                0x000000000006bfa0                LastCodeBufSize
+ .bss           0x000000000006bff0        0x0 build/GccUnixR/omffixup.o
+ .bss           0x000000000006bff0        0x0 build/GccUnixR/omfint.o
+ .bss           0x000000000006bff0        0x0 build/GccUnixR/option.o
+ *fill*         0x000000000006bff0       0x10 
+ .bss           0x000000000006c000       0x6c build/GccUnixR/parser.o
+                0x000000000006c000                SymTables
+                0x000000000006c060                SegOverride
+ .bss           0x000000000006c06c        0x0 build/GccUnixR/posndir.o
+ .bss           0x000000000006c06c        0x0 build/GccUnixR/preproc.o
+ *fill*         0x000000000006c06c       0x14 
+ .bss           0x000000000006c080      0x298 build/GccUnixR/proc.o
+                0x000000000006c080                StackAdjHigh
+                0x000000000006c084                StackAdj
+                0x000000000006c088                sym_ReservedStack
+                0x000000000006c090                ProcStatus
+                0x000000000006c094                procidx
+                0x000000000006c098                CurrProc
+ .bss           0x000000000006c318        0x0 build/GccUnixR/queue.o
+ *fill*         0x000000000006c318        0x8 
+ .bss           0x000000000006c320      0x776 build/GccUnixR/reswords.o
+ .bss           0x000000000006ca96        0x0 build/GccUnixR/safeseh.o
+ *fill*         0x000000000006ca96        0xa 
+ .bss           0x000000000006caa0      0x4e4 build/GccUnixR/segment.o
+                0x000000000006caa0                symCurSeg
+ *fill*         0x000000000006cf84       0x1c 
+ .bss           0x000000000006cfa0       0x38 build/GccUnixR/simsegm.o
+ .bss           0x000000000006cfd8        0x0 build/GccUnixR/string.o
+ *fill*         0x000000000006cfd8        0x8 
+ .bss           0x000000000006cfe0     0xfe88 build/GccUnixR/symbols.o
+                0x000000000006cfe0                SymCmpFunc
+ .bss           0x000000000007ce68        0x0 build/GccUnixR/tbyte.o
+ .bss           0x000000000007ce68        0x0 build/GccUnixR/tokenize.o
+ .bss           0x000000000007ce68       0x10 build/GccUnixR/types.o
+                0x000000000007ce68                CurrStruct
+ .bss           0x000000000007ce78        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/crtendS.o
+ .bss           0x000000000007ce78        0x0 /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/crtn.o
+ *(COMMON)
+                0x000000000007ce78                . = ALIGN ((. != 0x0)?0x8:0x1)
+
+.lbss
+ *(.dynlbss)
+ *(.lbss .lbss.* .gnu.linkonce.lb.*)
+ *(LARGE_COMMON)
+                0x000000000007ce78                . = ALIGN (0x8)
+                0x000000000007ce78                . = SEGMENT_START ("ldata-segment", .)
+
+.lrodata
+ *(.lrodata .lrodata.* .gnu.linkonce.lr.*)
+
+.ldata          0x000000000007ee78        0x0
+ *(.ldata .ldata.* .gnu.linkonce.l.*)
+                0x000000000007ee78                . = ALIGN ((. != 0x0)?0x8:0x1)
+                0x000000000007ee78                . = ALIGN (0x8)
+                0x000000000007ce78                _end = .
+                [!provide]                        PROVIDE (end = .)
+                0x000000000007ee78                . = DATA_SEGMENT_END (.)
+
+.stab
+ *(.stab)
+
+.stabstr
+ *(.stabstr)
+
+.stab.excl
+ *(.stab.excl)
+
+.stab.exclstr
+ *(.stab.exclstr)
+
+.stab.index
+ *(.stab.index)
+
+.stab.indexstr
+ *(.stab.indexstr)
+
+.comment        0x0000000000000000       0x27
+ *(.comment)
+ .comment       0x0000000000000000       0x27 /usr/lib/gcc/x86_64-linux-gnu/12/crtbeginS.o
+                                         0x28 (size before relaxing)
+ .comment       0x0000000000000027       0x28 build/GccUnixR/main.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/apiemu.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/assemble.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/assume.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/atofloat.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/backptch.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/bin.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/branch.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/cmdline.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/codegen.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/coff.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/condasm.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/context.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/cpumodel.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/data.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/dbgcv.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/dbgdw.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/directiv.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/elf.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/end.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/equate.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/errmsg.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/expans.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/expreval.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/extern.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/fastpass.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/fixup.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/fpfixup.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/hll.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/input.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/invoke.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/label.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/linnum.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/listing.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/logmsg.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/loop.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/lqueue.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/macro.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/mangle.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/memalloc.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/msgtext.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/omf.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/omffixup.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/omfint.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/option.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/parser.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/posndir.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/preproc.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/proc.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/queue.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/reswords.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/safeseh.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/segment.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/simsegm.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/string.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/symbols.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/tbyte.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/tokenize.o
+ .comment       0x0000000000000027       0x28 build/GccUnixR/types.o
+ .comment       0x0000000000000027       0x28 /usr/lib/gcc/x86_64-linux-gnu/12/crtendS.o
+
+.gnu.build.attributes
+ *(.gnu.build.attributes .gnu.build.attributes.*)
+
+.debug
+ *(.debug)
+
+.line
+ *(.line)
+
+.debug_srcinfo
+ *(.debug_srcinfo)
+
+.debug_sfnames
+ *(.debug_sfnames)
+
+.debug_aranges
+ *(.debug_aranges)
+
+.debug_pubnames
+ *(.debug_pubnames)
+
+.debug_info
+ *(.debug_info .gnu.linkonce.wi.*)
+
+.debug_abbrev
+ *(.debug_abbrev)
+
+.debug_line
+ *(.debug_line .debug_line.* .debug_line_end)
+
+.debug_frame
+ *(.debug_frame)
+
+.debug_str
+ *(.debug_str)
+
+.debug_loc
+ *(.debug_loc)
+
+.debug_macinfo
+ *(.debug_macinfo)
+
+.debug_weaknames
+ *(.debug_weaknames)
+
+.debug_funcnames
+ *(.debug_funcnames)
+
+.debug_typenames
+ *(.debug_typenames)
+
+.debug_varnames
+ *(.debug_varnames)
+
+.debug_pubtypes
+ *(.debug_pubtypes)
+
+.debug_ranges
+ *(.debug_ranges)
+
+.debug_addr
+ *(.debug_addr)
+
+.debug_line_str
+ *(.debug_line_str)
+
+.debug_loclists
+ *(.debug_loclists)
+
+.debug_macro
+ *(.debug_macro)
+
+.debug_names
+ *(.debug_names)
+
+.debug_rnglists
+ *(.debug_rnglists)
+
+.debug_str_offsets
+ *(.debug_str_offsets)
+
+.debug_sup
+ *(.debug_sup)
+
+.gnu.attributes
+ *(.gnu.attributes)
+
+/DISCARD/
+ *(.note.GNU-stack)
+ *(.gnu_debuglink)
+ *(.gnu.lto_*)
+OUTPUT(build/GccUnixR/jwasm elf64-x86-64)
