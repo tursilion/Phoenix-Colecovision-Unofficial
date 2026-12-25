@@ -79,7 +79,7 @@ fd_$(FAT).img: tests/FDCTEST.NAB mksd.py $(NABU_ROM)
 FDC_KEYS := 700:}}}}|}}}}|2}|<&|
 fdctest: all fd_$(FAT).img
 	mkdir -p out
-	./$(SIM) --warm --sd fd_$(FAT).img --sd-out out/fd_$(FAT).img --ram out/fd_$(FAT).bin --ms 2300 \
+	SDSLOW=60,3,1 ./$(SIM) --warm --sd fd_$(FAT).img --sd-out out/fd_$(FAT).img --ram out/fd_$(FAT).bin --ms 2300 \
 	  --ppm out/fd_$(FAT) --ppm-every 30 --menu-gap 10 --keys '$(FDC_KEYS)'
 	$(PYTHON) tests/fdccheck.py out/fd_$(FAT).bin out/fd_$(FAT).img $(FDISKS)/NABU_CPM22_BOOT.d16.img $(FDISKS)/NABU_CPM22_BOOT.s4.img
 

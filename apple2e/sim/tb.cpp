@@ -138,7 +138,14 @@ struct SdCard {
                 wstate = wmulti ? 1 : 0;
                 out.clear();
                 out.push_back(0x05);
-                for (int i = 0; i < 4; ++i) out.push_back(0x00);
+                // SDSLOW=first,later,late: the card is busy this many ms after
+                // its first write and the others, from "late" bytes after the
+                // response on (as slow real cards are)
+                if (slow_first || slow_later) {
+                    for (int i = 0; i < slow_late; ++i) out.push_back(0xFF);
+                    busy_arm = (writes == 1 ? slow_first : slow_later) * 25000;
+                } else
+                    for (int i = 0; i < 4; ++i) out.push_back(0x00);
             }
             return;
         }
@@ -158,8 +165,11 @@ struct SdCard {
         push_block(mblk++);
     }
 
+    long slow_first = 0, slow_later = 0, slow_late = 0, busy_arm = 0, busy = 0;
+
     void step(bool cs_n, bool sclk, bool mosi) {
         stream();
+        if (busy) --busy;
         if (cs_n) {
             if (!last_cs_n) { bit = 0; cmd.clear(); wstate = 0; streaming = false; }
             miso = 1;
@@ -167,11 +177,13 @@ struct SdCard {
             if (last_cs_n) { bit = 0; tx = 0xFF; miso = 1; }
             if (sclk && !last_sclk) {
                 rx = (rx << 1) | (mosi ? 1 : 0);
-                if (++bit == 8) { bit = 0; byte_received(rx); }
+                if (++bit == 8) { bit = 0; if (!busy) byte_received(rx); }
             }
             if (!sclk && last_sclk) {
                 if (bit == 0) {
-                    if (!out.empty()) { tx = out.front(); out.pop_front(); }
+                    if (busy_arm && out.empty()) { busy = busy_arm; busy_arm = 0; }
+                    if (busy) tx = 0x00;
+                    else if (!out.empty()) { tx = out.front(); out.pop_front(); }
                     else tx = 0xFF;
                 }
                 miso = (tx >> (7 - bit)) & 1;
@@ -309,6 +321,8 @@ int main(int argc, char **argv) {
     bool last_blank = true, last_vs = true;
     FILE *wf = nullptr;
     long wav_samples = 0;
+    if (const char* e = getenv("SDSLOW"))
+        sscanf(e, "%ld,%ld,%ld", &sd.slow_first, &sd.slow_later, &sd.slow_late);
     if (wav) { wf = fopen(wav, "wb"); uint8_t h[44] = {0}; fwrite(h, 1, 44, wf); }
     long clocks = (long)(ms * 25000.0);
     size_t key_i = 0, joy_i = 0;

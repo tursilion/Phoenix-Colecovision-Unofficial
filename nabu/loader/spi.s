@@ -82,3 +82,50 @@ _fdc_get512:
         dex
         bne     @loop
         rts
+
+; unsigned char spi_token(void);  clocks bytes in until one isn't FF
+; unsigned char spi_ready(void);  clocks bytes in until one is FF
+; Both return the last byte, after 2 seconds at most (4 x 65536 bytes).
+
+        .export     _spi_token, _spi_ready
+        .importzp   tmp1
+
+_spi_token:
+        lda     #4
+        sta     tmp1
+        ldx     #0
+        ldy     #0
+@loop:  jsr     spi_ff
+        cmp     #$FF
+        bne     done
+        iny
+        bne     @loop
+        inx
+        bne     @loop
+        dec     tmp1
+        bne     @loop
+done:   ldx     #0
+        rts
+
+_spi_ready:
+        lda     #4
+        sta     tmp1
+        ldx     #0
+        ldy     #0
+@loop:  jsr     spi_ff
+        cmp     #$FF
+        beq     done
+        iny
+        bne     @loop
+        inx
+        bne     @loop
+        dec     tmp1
+        bne     @loop
+        bra     done
+
+spi_ff: lda     #$FF
+        sta     SPI_DATA
+@wait:  bit     SPI_CTRL
+        bmi     @wait
+        lda     SPI_DATA
+        rts

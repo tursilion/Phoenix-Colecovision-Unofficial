@@ -206,15 +206,17 @@ make sd.img         # a card with the ROM (NABU_ROM=file) and test media
 make test           # loads the test program over the HCCA: keys,
                     # joystick and VDP interrupts, checked in the RAM
 make fdctest        # the floppy controller's commands, on a FAT16 card
-                    # (FAT=fat32: on FAT32), checked in the RAM and on the
-                    # card
+                    # (FAT=fat32: on FAT32) that is slow to write, checked
+                    # in the RAM and on the card
 make sd16.img       # as sd.img, on FAT16
 ```
 
 The testbench (`tb.cpp`) writes frames (`--ppm`, `ppm2png.py` converts
 them), audio (`--wav`), the card after the run (`--sd-out`), the NABU's
 RAM (`--ram`), types keys (`--keys ms:text`) and moves joystick 1
-(`--stick ms:bits`), one every 60ms.  `--warm` puts the ROM's warm-start
+(`--stick ms:bits`), one every 60ms.  `SDSLOW=first,later,late` in
+the environment makes the card busy for that many ms after its first and
+its later writes (`late`: bytes before it says so).  `--warm` puts the ROM's warm-start
 marker (A5 5A at FFFE) in the RAM so the 4K ROM skips its self test (the
 8K ROM needs a cold start).  `make OBJ=obj_tr TRACE=1` builds a second
 simulator with traces (HCCA bytes both ways, the Z80's OUTs, interrupts;

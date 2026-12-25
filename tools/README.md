@@ -12,6 +12,7 @@ the Xilinx ISE installer (6.5 GB) and its license file. The older Windows utilit
 | `bitstream/` | Spartan-6 bitstream tools: packet dump + CRC check, BRAM dump, service menu ROM read/write |
 | `service_menu/` | FAT16 patch for the service menu ROM and its Z80-emulator test harness |
 | `audio/` | Spectrum analysis of simulated NES audio |
+| `cc65_check.py` | Finds a cc65 optimizer bug (16-bit countdowns that test only the low byte) in a loader's generated code |
 
 ## Setup
 

@@ -29,6 +29,11 @@ static BYTE cache_valid;
 
 void __fastcall__ spi_read_block(BYTE *dst);
 void __fastcall__ spi_write_block(const BYTE *src);
+/* The waits (2 seconds at most) are in assembly: cc65 2.18 gets
+ * "while (... && --tmr)" wrong for a static 16-bit tmr (-Cl), and stops when
+ * its low byte is 0, here after 2ms.  A card's write can take 250ms. */
+BYTE spi_token(void);           /* the first byte that isn't FF, or FF */
+BYTE spi_ready(void);           /* until the card isn't busy: FF, or not */
 
 /* Where forwarded data goes in the SRAM (the address increments) */
 void sram_target(DWORD a)
@@ -93,6 +98,8 @@ static BYTE send_cmd(BYTE cmd, DWORD arg)
 
     deselect();
     select();
+    if (cmd != CMD0 && spi_ready() != 0xFF)
+        return 0xFF;
 
     xfer(cmd);
     xfer(((BYTE *)&arg)[3]);    /* 6502 is little-endian; avoids long shifts */
@@ -165,18 +172,11 @@ DSTATUS disk_initialize(void)
 /* Send CMD17 and wait for the data token. */
 static BYTE start_read(DWORD sector)
 {
-    WORD tmr;
-    BYTE r;
-
     if (!block_addr)
         sector <<= 9;
     if (send_cmd(CMD17, sector) != 0)
         return 0;
-    tmr = 40000U;
-    do {
-        r = xfer(0xFF);
-    } while (r == 0xFF && --tmr);
-    return r == 0xFE;
+    return spi_token() == 0xFE;
 }
 
 DRESULT disk_readp(BYTE *buff, DWORD sector, UINT offset, UINT count)
@@ -218,7 +218,6 @@ DRESULT disk_readp(BYTE *buff, DWORD sector, UINT offset, UINT count)
 /* Write one sector from src.  Returns 0 if it worked. */
 BYTE disk_write_sector(DWORD sector, const BYTE *src)
 {
-    WORD tmr;
     BYTE r;
 
     if (cache_valid && cache_sector == sector)
@@ -239,9 +238,7 @@ BYTE disk_write_sector(DWORD sector, const BYTE *src)
         deselect();
         return 2;
     }
-    tmr = 60000U;                       /* busy while the card writes */
-    while (xfer(0xFF) == 0 && --tmr)
-        ;
+    r = spi_ready();                    /* busy while the card writes */
     deselect();
-    return tmr ? 0 : 3;
+    return r == 0xFF ? 0 : 3;
 }
