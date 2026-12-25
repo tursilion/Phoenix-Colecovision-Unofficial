@@ -1,0 +1,11 @@
+
+# Phoenix C64 core: timing
+#
+# The two 6502s step at most every 9 clocks, and nothing uses their outputs
+# within 3 clocks of a step: c64_phoenix.v takes the C64's bus at "slot" (two
+# VIC-II ticks later) or after, and the drive's when d_st is 3 or more.  Their
+# clock enables come from elsewhere and keep the full speed.
+INST "c64/cpu/cpu/*"  TNM = FFS "G_CPUS";
+INST "c64/dcpu/cpu/*" TNM = FFS "G_CPUS";
+TIMESPEC TS_cpus_ff  = FROM "G_CPUS" TO "FFS"  54 ns;
+TIMESPEC TS_cpus_ram = FROM "G_CPUS" TO "RAMS" 54 ns;

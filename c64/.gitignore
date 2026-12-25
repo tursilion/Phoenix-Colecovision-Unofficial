@@ -1,0 +1,21 @@
+# third-party clones (reference and tests; see README)
+ext/
+
+# loader build
+loader/*.o
+loader/pff/*.o
+loader/c64_loader.bin
+loader/c64_loader.map
+
+# simulation
+sim/obj_dir/
+sim/out/
+sim/ghdlwork/
+sim/*_syn.v
+sim/*.img
+sim/*.hex
+
+# ISE build (everything but the Makefile)
+build/*
+!build/Makefile
+hwtest/
