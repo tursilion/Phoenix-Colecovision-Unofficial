@@ -88,6 +88,10 @@ The joystick: the SNES pad's D-pad or the ColecoVision stick moves paddles
 0 and 1 to their ends (and back to the middle); A/X or left fire is button
 0, B/Y or right fire button 1.
 
+The RGB LED blinks off and on while a drive turns with a disk in it, while the SD
+card is in use, and as long as changes are not on the card yet: don't switch off
+before it is steady.
+
 ## What it is
 
 | | |

@@ -31,6 +31,7 @@ VHDL := \
   $(RTL)/peripheral/snespad/snespad_pad.vhd \
   $(RTL)/peripheral/snespad/snespad.vhd \
   $(REPO)/nes/rtl/cv_pads.vhd \
+  $(RTL)/peripheral/activity_led.vhd \
   $(PRTL)/pcxt_phoenix_top.vhd
 
 VERILOG := \

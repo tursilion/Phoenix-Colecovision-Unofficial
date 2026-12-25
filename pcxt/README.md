@@ -63,6 +63,9 @@ keypad arrows (8/2/4/6), Enter (fire 1: SNES A/X, left fire) and Space
 (fire 2: SNES B/Y, right fire). SNES Select or ColecoVision * changes the
 floppy.
 
+The RGB LED blinks off and on while the SD card is in use (hard disk, floppies,
+the menu); it is steady yellow otherwise.
+
 ## What it is
 
 | | |

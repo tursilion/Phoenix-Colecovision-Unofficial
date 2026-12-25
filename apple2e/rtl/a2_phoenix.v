@@ -466,7 +466,13 @@ end
 assign sd_cs_n = !spi_sel;
 assign sd_sclk = spi_sclk_r;
 assign sd_mosi = spi_tx[7];
-assign led     = spi_sel | led_r;
+// Disk activity: the SD card, a drive that turns with a disk in it (without one the
+// ROM would leave it on for ever), and changes that aren't on the card yet
+reg        disk_act = 0;
+always @(posedge clk)
+  disk_act <= (dsk_spin && dsk_cfg[dsk_drive] && !overlay) ||
+              (dirty0 != 35'd0 && dsk_cfg[0] && !dsk_cfg[2]) || (dirty1 != 35'd0 && dsk_cfg[1] && !dsk_cfg[3]);
+assign led     = spi_sel | led_r | disk_act;
 
 wire spi_tick = spi_slow ? (spi_div == 6'd31) : 1'b1;
 

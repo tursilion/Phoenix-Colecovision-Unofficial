@@ -265,7 +265,13 @@ begin
    led_o <= 'Z' when por_r = '1' or led_s = '1' else '0';
 
    -- RGB-LED, same as the ColecoVision core.
-   rgb_led_o <= "001";
+   -- It blinks while the SD card or a drive is at work.
+   activity_led_inst : entity work.activity_led
+   port map
+   ( clk_i     => clk_25m0_s
+   , active_i  => led_s
+   , rgb_led_o => rgb_led_o
+   );
 
 
    --

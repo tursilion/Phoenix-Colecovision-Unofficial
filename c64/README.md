@@ -153,9 +153,9 @@ It fits (83% of the LUTs, 98% of the slices in use) and meets timing.
 
 On hardware, the first version ran Altered Beast, Nightmare on Elm Street,
 Dragon's Lair and OutRun from disk images; the controllers, NTSC and PAL work.
-Since then, not tried on hardware yet: the 6581's sound no longer pops (three
-loud voices overflowed), the PC keyboard layout, the menu that stays open, and
-the LED.
+The second version, with the
+PC keyboard layout, the menu that stays open, the 6581 fix and the activity LED,
+has been tried on hardware too.
 
 In simulation, with the whole core and a model of the SD card, these work:
 

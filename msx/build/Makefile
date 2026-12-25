@@ -51,6 +51,7 @@ VHDL := \
   $(F18A)/f18a_vga_cont_640_60.vhd \
   $(F18A)/f18a_core.vhd \
   $(REPO)/nes/rtl/cv_pads.vhd \
+  $(RTL)/peripheral/activity_led.vhd \
   $(PRTL)/msx_phoenix_top.vhd
 
 VERILOG := \

@@ -92,6 +92,9 @@ DB9 ports: a ColecoVision controller's stick and left button, or an
 Atari-style joystick.  The SNES pad is joystick 1 too (D-pad; B, A, Y or
 X fire).
 
+The RGB LED blinks off and on while the SD card is in use (programs, disks, the
+menu); it is steady yellow otherwise.
+
 ## Floppy disks
 
 The core has the NABU's floppy disk controller card (a WD2797, at ports

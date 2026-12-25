@@ -280,6 +280,7 @@ static std::vector<std::pair<double, std::string>> parse_list(const std::string 
 }
 
 int main(int argc, char **argv) {
+    int led_last = 0; long led_n = 0, led_at = 0;     // disk activity
     Verilated::commandArgs(argc, argv);
     const char *sd_path = nullptr, *ppm = nullptr, *wav = nullptr, *sd_out = nullptr;
     double ms = 2000;
@@ -336,6 +337,7 @@ int main(int argc, char **argv) {
         top->sram_din = (!top->sram_oe_n && top->sram_we_n) ? sram[a] : 0xFF;
 
         sd.step(top->sd_cs_n, top->sd_sclk, top->sd_mosi);
+        if (top->led != led_last) { led_last = top->led; ++led_n; led_at = c; }
         top->sd_miso = sd.miso;
         kbd.step();
         top->ps2_clk = kbd.clk;
@@ -442,6 +444,7 @@ int main(int argc, char **argv) {
         fclose(f);
     }
     fprintf(stderr, "done: %d frames, sd reads %ld writes %ld\n", frames, sd.reads, sd.writes);
+    fprintf(stderr, "disk activity (LED): %ld changes, now %s, since %ld ms\n", led_n, led_last ? "ON" : "off", (long)(led_at / 25000));
     delete top;
     return 0;
 }

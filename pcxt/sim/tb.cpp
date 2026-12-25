@@ -292,6 +292,7 @@ static std::vector<uint8_t> scancodes(char c) {
 // ---------------------------------------------------------------------------
 
 int main(int argc, char **argv) {
+    int led_last = 0; long led_n = 0, led_at = 0;     // disk activity
     Verilated::commandArgs(argc, argv);
     const char *sd_path = nullptr, *ppm = nullptr, *wav = nullptr;
     double ms = 2000;
@@ -362,6 +363,7 @@ int main(int argc, char **argv) {
         if (rise25) {
             long c = t / 4;
             sd.step(top->sd_cs_n, top->sd_sclk, top->sd_mosi);
+            if (top->led != led_last) { led_last = top->led; ++led_n; led_at = c; }
             top->sd_miso = sd.miso;
             kbd.host_clk_low = top->ps2_clk_low;
             kbd.host_dat_low = top->ps2_data_low;
@@ -459,6 +461,7 @@ int main(int argc, char **argv) {
         }
     }
     fprintf(stderr, "done: %d frames, sd reads %ld writes %ld\n", frames, sd.reads, sd.writes);
+    fprintf(stderr, "disk activity (LED): %ld changes, now %s, since %ld ms\n", led_n, led_last ? "ON" : "off", (long)(led_at / 25000));
     delete top;
     return 0;
 }

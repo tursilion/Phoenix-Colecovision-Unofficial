@@ -115,6 +115,9 @@ In BASIC, `RUN"CAS:"`, `BLOAD"CAS:",R` or `CLOAD` and `RUN`, whichever the
 program needs.  Tapes can only be read, through the BIOS: games with their own
 fast loaders don't work.
 
+The RGB LED blinks off and on while the SD card is in use (disks, tapes, the
+menu); it is steady yellow otherwise.
+
 ### Software to try
 
 - C-BIOS (cbios.sourceforge.net) and the free homebrew of the MSXdev contests

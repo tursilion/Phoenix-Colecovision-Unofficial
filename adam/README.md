@@ -106,6 +106,9 @@ on an ADAM (stick, buttons and keypad).  The SNES pad is controller 1, as
 in the ColecoVision core: D-pad, B left button, A right button, L + Y X B
 A Select Start keypad 1-6, R + the same keypad 7, 8, 9, 0, *, #.
 
+The RGB LED blinks off and on while the SD card is in use (disks, data packs,
+the menu); it is steady yellow otherwise.
+
 ## What it is
 
 | | |
