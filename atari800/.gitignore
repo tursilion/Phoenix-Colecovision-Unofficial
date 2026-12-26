@@ -1,0 +1,38 @@
+# third-party clones (reference; see README)
+ext/
+
+# the Atari's ROMs and software
+*.rom
+*.ROM
+*.atr
+*.xex
+*.car
+*.cas
+
+# loader build
+loader/*.o
+loader/pff/*.o
+loader/a8_loader.bin
+loader/a8_loader.map
+
+# simulation
+sim/obj_*/
+sim/out/
+sim/ghdlwork/
+sim/*_syn.v
+sim/*.img
+sim/*.hex
+__pycache__/
+sim/postsyn/*
+!sim/postsyn/Makefile
+!sim/postsyn/prims.v
+!sim/postsyn/ps.prj
+!sim/postsyn/ps.xst
+
+# an old working copy of sim/
+sim16/
+
+# ISE build (everything but the Makefile)
+build/*
+!build/Makefile
+hwtest/

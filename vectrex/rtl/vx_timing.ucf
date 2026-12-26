@@ -1,0 +1,11 @@
+# Phoenix Vectrex core: timing
+#
+# The 6809 steps once every 36 clocks (54 MHz).  Its outputs are taken 9 clocks after
+# a step and its data comes 14 clocks before the next one (vectrex_phoenix.v); the
+# clock enables come from outside it and keep the full speed.
+INST "vectrex/cpu/*"      TNM = FFS "G_CPU";
+INST "vectrex/cpu_di*"    TNM = FFS "G_CPUD";
+TIMESPEC TS_cpu_ff  = FROM "G_CPU"  TO "FFS"   110 ns;
+TIMESPEC TS_cpu_ram = FROM "G_CPU"  TO "RAMS"  110 ns;
+TIMESPEC TS_cpu_d   = FROM "G_CPUD" TO "G_CPU" 110 ns;
+TIMESPEC TS_cpu_d2  = FROM "G_CPUD" TO "FFS"   110 ns;

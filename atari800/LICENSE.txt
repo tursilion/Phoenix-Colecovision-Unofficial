@@ -1,0 +1,20 @@
+This core has parts with different licences:
+
+rtl/watson/      (c) 2013 Mark Watson.  "I am happy for anyone to use this for
+                 non-commercial use.  If my vhdl files are used commercially or
+                 otherwise sold, please contact me for explicit permission at
+                 scrameta (gmail).  This applies for source and binary form and
+                 derived works."  See rtl/watson/COPYRIGHT_NOTICE.
+rtl/a8_volume.hex, rtl/a8_palette.hex
+                 made from tables in the same project (the palette data: laoo and
+                 Altirra), so the same applies.
+rtl/a8_hdmi.vhd, rtl/a8_hdmidata.v
+                 (c) 2016 Alexey Spirkov, with the same terms; use is granted to the
+                 CollectorVision Phoenix project (see the files).
+rtl/t65/         (c) Daniel Wallner and others, BSD style; see the files.
+loader/pff/      Petit FatFs, (c) ChaN; see loader/pff/LICENSE.txt.
+
+The rest was written for this core.
+
+THE COMPLETE CORE (source or .PHX) MUST NOT BE SOLD WITHOUT MARK WATSON'S
+PERMISSION.

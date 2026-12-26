@@ -1,0 +1,12 @@
+set -tmpdir xst_tmp
+set -xsthdpdir xst_hdp
+run
+-ifn ps.prj
+-ofn ps
+-ofmt NGC
+-p xc6slx16-2-csg324
+-top atari_phoenix
+-opt_mode Area
+-opt_level 2
+-keep_hierarchy soft
+-iobuf no

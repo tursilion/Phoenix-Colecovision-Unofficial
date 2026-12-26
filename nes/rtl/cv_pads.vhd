@@ -38,6 +38,9 @@ port
    -- 6=Left 7=Right)
    ; nes1_o          : out std_logic_vector(7 downto 0)
    ; nes2_o          : out std_logic_vector(7 downto 0)
+   -- Keypad codes (pins 4..1), all ones = none.  May be left open.
+   ; key1_o          : out std_logic_vector(3 downto 0)
+   ; key2_o          : out std_logic_vector(3 downto 0)
    );
 end entity;
 
@@ -122,5 +125,7 @@ begin
 
    nes1_o <= to_nes(pads_r(1));
    nes2_o <= to_nes(pads_r(2));
+   key1_o <= pads_r(1).key;
+   key2_o <= pads_r(2).key;
 
 end rtl;

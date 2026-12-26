@@ -1,0 +1,19 @@
+# test ROMs (the system ROM is public domain and included: rtl/vx_bios.hex),
+# games, photos
+hwtest/
+*.bin
+*.vec
+
+# loader build
+loader/obj/
+
+# simulation
+sim/obj_*/
+sim/out/
+sim/*.img
+sim/*.hex
+__pycache__/
+
+# ISE build (everything but the Makefile)
+build/*
+!build/Makefile

@@ -22,7 +22,9 @@ Official releases started at 0001. My unofficial releases start at 0101.
 20 - 0101 - Coleco Adam - 256k, dual tape, dual floppy, cartridge support (physical or <=32k emulated) - needs ROMs
 21 - 0101 - Nabu - 64k, NABU and PAK file support - needs ROMs
 22 - 0101 - MSX - 64k, SCC, Disk and Tape support - boots without ROMs, but needs ROMs for BASIC/Disk
-23 - 0101 - Commodore 64 - 1541 Disk, Carts, 128 REU, 6851 or 8580, NTSC or PAL (if monitor supports 50hz)
+23 - 0101 - Commodore 64 - Disk and Tape support, 6851 or 8580, NTSC or PAL
+24 - 0101 - Atari 800XL - 64k - also supports 130XE and 5200. Disk and cartridge, NTSC or PAL.
+25 - 0101 - Vectrex - supports rotation, 64k ROMs, pseudo-analog joystick (enough for Hyperchase), requires 50hz
 
 A note on caching: all code above the resident side is loaded from the SD card on demand - for best results use a fast, FAT32 formatted SD card. Files must be unfragmented - the best way to achieve this is to never delete files from the SD card. Then every new copy is guaranteed contiguous. If the core complains about fragmented files, you can try to copy it again (rename the old one - if you delete it then the copy will just reuse the same sectors), or format the card and copy all the files fresh.
 

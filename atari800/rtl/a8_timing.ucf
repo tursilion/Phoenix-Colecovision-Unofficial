@@ -1,0 +1,11 @@
+
+# Phoenix Atari 800XL core: timing
+#
+# The two 6502s step at most every 9 clocks, and nothing uses their outputs in the
+# first clocks after a step: the Atari's CPU steps at ph = 8 and its bus is looked at
+# from the end of the cycle on (22 clocks later), the I/O processor's from d_st = 3 on.
+# Their clock enables come from elsewhere and keep the full speed.
+INST "atari/cpu/cpu/*" TNM = FFS "G_CPUS";
+INST "atari/mcu/cpu/*" TNM = FFS "G_CPUS";
+TIMESPEC TS_cpus_ff  = FROM "G_CPUS" TO "FFS"  54 ns;
+TIMESPEC TS_cpus_ram = FROM "G_CPUS" TO "RAMS" 54 ns;
