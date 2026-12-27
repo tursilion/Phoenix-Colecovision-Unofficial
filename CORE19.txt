@@ -1,0 +1,25 @@
+Unofficial Apple 2E computer core for CollectorVision Phoenix
+Should be compatible with both releases of hardware.
+
+Supports 65C02 with 128K of RAM, 80 column and double hires, two DiskII drives in slot 6, Mockingboard (no speech) in slot 4, PS/2 keyboard and joystick (digital only).
+
+You need Apple2 ROMs in the APPLE2 folder: 
+- APPLE2E.ROM (16k), 
+- DISK2.ROM (256 bytes), 
+- VIDEO.ROM (2k, optional, needed for mousetext).
+
+Supports disk images - 140k DSK, DO or PO. Files must not be fragmented.
+
+Press F12 for disk/config menu (also SNES select and Coleco *).
+
+Don't remove the card immediately after a write, wait until the LED is steady for at least 2 seconds, as writes don't happen until the Apple turns off the disk motor.
+
+Special keys: 
+    Left Alt/Windows = Open Apple
+    Right Alt/Windows = Closed Apple
+    Ctrl+Alt+Delete = Ctrl+Reset
+    Ctrl+Alt+Backspace = Ctrl+Open Apple+Reset
+    F8 = Toggle fast disk
+    F9 = Toggle monitor type
+    F12 = Disk menu
+    

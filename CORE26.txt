@@ -1,0 +1,50 @@
+Unofficial TI-99/4A computer core for CollectorVision Phoenix
+Should be compatible with both releases of hardware.
+
+Emulates the TI-99/4A based on Classic99. Supports F18A, AMS up to 1MB (128k native), Speech, SID Master 6581, 3 floppy drives up to 400k, 2 joysticks, Tursi's PS/2 keyboard interface, GROM up to 40k, ROM up to 32MB, UberGROM including EEPROM and Flash writes, Gigacart up to 512MB.
+
+Place the ROM files in the TI99 folder (ROMs must not be fragmented:
+- 994aROM.BIN (8k)
+- 994AGROM.BIN (24k)
+- SPCHROM.BIN (32k, optional - note: XB CALL SAY hangs without this)
+- AMSPAGE.DAT (1MB page file for AMS beyond 128k - just create an empty file)
+
+Supported software:
+Carts: *X.BIN in the Classic99 naming scheme for 'X': 
+    G=GROM (40k or less)/UberGROM GROM
+    E=UberGROM EEPROM
+    C=8K ROM
+    D=Second 8K ROM (XB format)
+    8=ROM (banked more than 8k, non-inverted. Gigacart if more than 32MB)
+    Not recognized will be treated as type '8'.
+Disks: Only sector mode disks, *.DSK up to 400k.
+    
+ROMS over 256k are paged directly from the cart (128k if UberGROM), so may be slower is access is random. A read-ahead is performed when filling the cache so sequential reads should be nearly full speed.
+
+Gigacart will include the 256 bytes of GROM at the end of the image.
+Disk access is simulated, not emulated, there is no disk controller IC for direct access software.
+
+Press Alt-F12 for the disk menu. Note the settings are not saved. Use TAB in the menu to jump between the lists more quickly than scrolling.
+
+Special keys:
+- Alt+F11 = Overdrive on/off = accelerates the CPU while leaving interrupts at the same rate
+
+The keyboard itself uses Tursi's PS/2 emulation as in hardware and in Classic99:
+- Alt = FCTN
+- F1-F9 = FCTN+1 - FCTN+9
+- Delete = FCTN+1
+- Insert = FCTN+2
+- Page Down = FCTN+4
+- Page Up = FCTN+6
+- Esc = FCTN+9
+- Scroll Lock = Toggle arrow keys between FCTN+ESDX, and plain ESDX
+- Control+Alt+Equals = Fctn-Equals (three keys to reset instead of two)
+- Windows = true SHIFT (pressing SHIFT by itself is not sent to the TI)
+
+Coleco Pad:
+- Joystick 1 and 2, either button is fire, plus the keypad enters digits, * is REDO, # is BACK
+
+SNES pad:
+- Joystick 1, A/B is fire, Start is 1, Y is 2, X is 3, L is BACK and R is REDO.
+
+Do not remove the SD card while the LED is blinking - wait for it to be steady for 2 seconds.

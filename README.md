@@ -8,6 +8,15 @@ The primary fix is to just initialize the AY sound chip. If you are writing soft
 
 The Phoenix is an FPGA-based game system with several retro game system cores, most notably the ColecoVision game console and the Atari 2600.  The files here are the open source HDL for the system.
 
+# PACKS
+
+Since this is Tursi's unofficial repo, here are the links to the packs:
+
+[The Free Cores on Itch](https://tursilion.itch.io/unofficial-colecovision-core-for-collectorvision-phoenix)
+[The Paid cores on Itch](https://tursilion.itch.io/core-pack-for-collectorvision-phoenix)
+
+You'll also find the free pack in the "Dist" folder above.
+
 ### Phoenix Core Build Instructions
 
 Currently the build is a little lacking, and multiple steps are required.  Eventually the ISE steps will also be replaced with a Makefile.

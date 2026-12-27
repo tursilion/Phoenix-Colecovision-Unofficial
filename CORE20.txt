@@ -1,0 +1,34 @@
+Unofficial Coleco Adam computer core for CollectorVision Phoenix
+Should be compatible with both releases of hardware.
+
+Emulates Adam with the 64k memory expander, F18A, two floppy and two data pack drives, physical cartridges in the cartridge slot and emulated cartridges up to 32k.
+
+You need these ROMs in the ADAM folder:
+- WRITER.ROM (32k)
+- EOS.ROM (8k - first 8k if you have a 16k one)
+- COLECO.ROM (8k)
+
+DSK disk images of 106k, 320k, 730k and 1.44M are supported.
+DDP data pack images up to 256k.
+COL/ROM/BIN cartridges up to 32k (no banking).
+
+Only 8.3 filenames are supported.
+
+F12 for the disk select/config menu.
+
+Special keys:
+- F1-F6 = Smart keys I-VI
+- F7 = Undo
+- F8 = Wild Card
+- F9/Print Screen = PRINT
+- End = CLEAR
+- Page Up = MOVE/COPY
+- Page Down = STORE/GET
+- Control+Alt+Delete = RESET
+
+The SNES pad works like the ColecoVision core: D-pad, B left button, A right button, L + Y X B
+A Select Start keypad 1-6, R + the same keypad 7, 8, 9, 0, *, #.
+
+Do not remove the SD card while the LED is blinking. Wait until it is steady for about 2 seconds.
+
+NOTE: I don't know the Adam very well - this is built largely on public information. If you need to give me a bug report, you will need to be very specific and give me step by step keypresses on how to reproduce, as well as what is supposed to happen! ;)

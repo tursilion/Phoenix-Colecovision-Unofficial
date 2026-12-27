@@ -1,0 +1,28 @@
+Unofficial NABU computer core for CollectorVision Phoenix
+Should be compatible with both releases of hardware.
+
+Emulates the NABU with 64K of RAM, F18A, PS/2 keyboard, two joysticks, Network adapter (simulated via SD), two floppy drives.
+
+Place the ROMs in the NABU folder:
+- NABU.ROM (4k - the 8K ROM will work but may have compatibility issues)
+
+The following software is supported:
+- *.nabu - programs. Note that only 8.3 filenames are supported, so you will need to rename with a .NAB extension.
+- Cycles - a folder of *.PAK files starting with 000001.PAK. Keep each cycle in its own folder.
+- Ishkur CP/M - a folder containing BOOT.NAB, CPM22.SYS, FONT.GRB, NDSK_A.IMG and NDSK_B.IMG
+- floppies with DSK or IMG extensions (200k, 400k or 800k)
+
+Use F12 to access the disk menu.
+
+Special keys:
+- Enter = GO
+- Backspace/Delete = DEL
+- Page up/Page down = Scroll left/right
+- F1/F2 = YES/NO
+- F3 = TV/NABU
+- F4 = SYM
+- F5/Pause = PAUSE
+- F12 = Menu
+- Ctrl+Alt+Delete = Reset
+
+Do not remove the SD card while the LED is blinking, wait for two seconds of inactivity.

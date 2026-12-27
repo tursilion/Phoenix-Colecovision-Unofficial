@@ -1,0 +1,19 @@
+Unofficial Vectrex core for CollectorVision Phoenix
+Should be compatible with both releases of hardware.
+
+Emulates the original Vectrex arcade system with support for up to 64k carts and psuedo analog on the joysticks (enough for Hyperchase anyway) and screen rotationg. New vector hardware implementation, not based on previous work.
+
+No ROM files are needed, but the default folder is VECTREX. The built in ROM includes Mine Storm.
+
+Supported software:
+- Carts: VEC, BIN, GAM, up to 64k (over 32k uses PB6 banking.) Max of 200 entries per folder.
+
+Hold reset for 1 second to return to the ROM select menu.
+
+Special keys:
+- SNES Y, X, B, A = 1, 2, 3, 4
+- Coleco Left = 4, right = 3, Keypad 1,2,3,4 = 1,2,3,4
+- Coleco 0 or SNES shoulder toggles rotation between rotated and not rotated. It starts not rotated, as is correct for the hardware. There is no latency difference on this core for either direction.
+- Scroll Lock - vector debug mode - all beam movements are shown. Press again to turn it off.
+
+* or Select toggles the joystick between digital and simulated analog. (If it looks laggy, you are probably in analog mode. This was meant for Hyperchase.)

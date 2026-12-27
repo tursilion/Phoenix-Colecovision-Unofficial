@@ -1,0 +1,37 @@
+Unofficial Atari 8-Bit computer core for CollectorVision Phoenix
+Should be compatible with both releases of hardware.
+
+Released with kind permission from Mark Watson - https://github.com/scrameta/atari_xl_fpga
+
+Emulates the Atari 800XL, 130XE, 800 or 5200 with up to 48k, 256k cartridges, NTSC or PAL, floppy, PS/2 keyboard and 2 joysticks. The Atari 5200 joystick supports the extra keys on a ColecoVision pad.
+
+Place the ROM files in the ATARI800 folder:
+- ATARIXL.ROM or ALTIRRXL.COM (16k)
+- ATARIBAS.ROM or ALTIRBAS.ROM (8k)
+- ATARIOSB.ROM or ALTIRISB.ROM (10k - 800 OS)
+- ATARI52.ROM or 5200.ROM or ALTIR52.ROM (2k - 5200 BIOS)
+
+Supported software:
+- Disks: ATR or XFD with sectors of 128 or 256 bytes
+- Programs: XEX, COM or EXE
+- Carts: CAR, ROM, BIN. 2-16k plan, 32k-256k are XEGS, 40k is Bounty Bob
+- 5200 carts: A52 or CAR
+
+Press F12 for the disk menu. Note the settings are not saved.
+Joysticks can be swapped in the menu among many other settings.
+
+Special keys:
+- F2/F8 = OPTION
+- F3/F7 = SELECT
+- F4/F6 = START
+- F1/F5 = HELP
+- F11/Pause/End = BREAK
+- Alt/Windows = INVERSE
+- Cursor keys = use -, =, +, *
+
+For the 5200:
+- Use a ColecoVision controller for full function.
+- * on the keypad toggles the keypad. By default is it the numbers on the face, plus #. When toggled, 1,2,3 become START, PAUSE and RESET, and 0 becomes the actual '*'. Press * again toggle back. The SNES pad has no such mode.
+- The analog sticks have an option in the menu (Stick=snaps) to treat as a digital stick, and "stick=stays" will simulate an analog stick that stays where you leave it (ie: for paddle games).
+
+Do not remove the SD card while the LED is blinking - wait for it to be steady for 2 seconds.

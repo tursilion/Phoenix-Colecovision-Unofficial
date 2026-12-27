@@ -1,0 +1,41 @@
+Unofficial Commodore 64 computer core for CollectorVision Phoenix
+Should be compatible with both releases of hardware.
+
+Emulates the C64 with up to 128k, full 1541 disk drive, cartridges, 6581 or 8580 SID, PS/2 keyboard and 2 joysticks.
+
+Place the ROM files in the C64 folder:
+- BASIC.ROM (8k)
+- KERNAL.ROM (8k)
+- CHARGEN.ROM or CHAR.ROM (4k)
+- DOS1541.ROM, C1541.ROM, or 1541.ROM (16k)
+
+Supported software:
+- D64 (35 or 40 track - must not be fragmented, else will be read-only)
+- PRG
+- T64 (first program only)
+- CRT
+- Epyx fastload and JiffyDOS are supported but untested
+
+Press F12 for the disk menu. Note the settings are not saved.
+
+Special keys:
+- Esc = RUN/STOP
+- Pageup/F11 = RESTORE
+- LeftAlt/Windows = Commodore
+- Home/Backspace/Delete = CLR HOME / INST DEL / Up arrow
+- Insert = Pound
+- End = up arrow
+- Ctrl+Alt+Delete = Reset
+
+Joysticks can be swapped in the menu.
+
+Keyboard mode can be toggled in the menu. In C64 mode:
+`-` `=` are `+` `-`; 
+`[` `]` `\` are `@` `*` `=`; 
+`;` `'` are `:` `;`;
+`` ` `` is the left arrow.
+
+(If you can even read that... ;) )
+
+Do not remove the SD card while the LED is blinking - wait for it to be steady for 2 seconds.
+

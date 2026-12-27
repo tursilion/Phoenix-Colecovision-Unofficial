@@ -1,0 +1,25 @@
+Unofficial 80186 PC XT class computer core for CollectorVision Phoenix
+Should be compatible with both releases of hardware.
+
+Supports 448k native (640k with page file on SD card), MCGA video, Adlib OPL2 and PC speaker, hard disk and floppy disk image support.
+
+- Hard disk: *.IMG or *.IMA.
+- Floppy: *.DSK or *.IMG - 160k, 180k, 320k, 720, 1.2M, 1.44M, 1.68M and 2.88M are supported - max of 35 in folder.
+- Page file: to get more than 448k of RAM, provide a 640k 'PAGEFILE.DAT'. This will page the extra RAM to the SD card, so may be slower in some applications.
+
+You will need a PS/2 keyboard.
+
+Copy the files into the PCXT folder:
+- FREEDOS.IMA (1.4MB - optional - FreeDOS boot disk)
+- PCXT.IMG (31.4MB - optional - preformatted hard disk image)
+- PAGEFILE.DAT (640k - optional - page file for 640k RAM. Note larger will not give you more RAM. Without it you will have 448k of RAM but no paging.)
+
+Press Control+Alt+F12 for the disk select menu. SNES select or ColecoVision * will also bring it up. In graphics modes the menu can't be displayed, so the key will select the 'next' disk image and beep - but this is probably not the most useful.
+
+Don't remove the SD card while the PC is running. If you remove the card while the page file is active, you will lose all memory and the PC will need to reboot. If you are in the menu it is safe, but don't touch the page file.
+
+You can change the speed with Control+Alt+Keypad Plus or Minus over 4 speeds.
+Control+Alt+Backspace or RESET does a cold boot. (Control+Alt+Delete is the normal warm boot).
+The game pads act as numeric keypad arrows.
+
+No ROM files are required.

@@ -1,0 +1,139 @@
+Phoenix TI-99/4A core
+
+Released under the 3-Clause BSD License:
+
+Copyright 2026 Mike Brent (harmlesslion.com)
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+
+==============================================================================
+Parts by others
+
+The license above is for this core's own files. The core also contains the
+parts below, from elsewhere in the repository, under their own terms.
+
+==============================================================================
+F18A (rtl/f18a) and SN76489 (rtl/audio/sn76489_audio.vhd)
+
+Copyright 2011-2018 Matthew Hagerty (matthew <at> dnotq <dot> io)
+Copyright 2020 Matthew Hagerty (matthew <at> dnotq <dot> io)
+
+3-Clause BSD License: the same conditions and disclaimer as above.
+
+==============================================================================
+HDMI output (rtl/HDMI/hdmi_out_xilinx.vhd)
+
+Copyright (c) 2015 Davor Jadrijevic
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+==============================================================================
+SNES pad (rtl/peripheral/snespad)
+
+Copyright (c) 2004, Arnim Laeuger (arniml@opencores.org)
+
+All rights reserved
+
+Redistribution and use in source and synthezised forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+Redistributions of source code must retain the above copyright notice,
+this list of conditions and the following disclaimer.
+
+Redistributions in synthesized form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+Neither the name of the author nor the names of other contributors may
+be used to endorse or promote products derived from this software without
+specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+The files also say: "Release as a 3-clause BSD license with permission
+exlusive to CollectorVision Phoenix Project otherwise reverts to above GPL3
+license. See License.PHX file for more info"
+
+==============================================================================
+HDMI encoder (rtl/HDMI/hdmi.vhd, hdmidelay.vhd, hdmidataencoder.v)
+
+(c) 2016 Alexey Spirkov
+I am happy for anyone to use this for non-commercial use.
+If my verilog/vhdl/c files are used commercially or otherwise sold,
+please contact me for explicit permission at me _at_ alsp.net.
+This applies for source and binary form and derived works.
+
+Audio and infoframe packet generation based on Charlie Cole's 2015 design of
+HDMI output for Neo Geo MVS.
+
+The files also say: "License to use granted to CollectorVision Phoenix
+Project"
+
+==============================================================================
+ColecoVision keypad codes (rtl/peripheral/cv_keys_pack.vhd)
+
+Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)
+All rights reserved
+License to use granted to CollectorVision Phoenix Project
+
+==============================================================================
+Speech tables (ti99/rtl/tms5200_tab.hex), from MAME's tms5110r.hxx
+
+Copyright holders: Frank Palazzolo, Couriersud, Jonathan Gevaryahu
+
+3-Clause BSD License: the same conditions and disclaimer as above.

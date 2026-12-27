@@ -1,0 +1,2 @@
+Original Pencil core. I have no notes for this core, except that it's basically the ColecoVision core with a different menu. I know because I wrote the different menu for the original release. ;)
+

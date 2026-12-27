@@ -1,0 +1,31 @@
+Unofficial MSX computer core for CollectorVision Phoenix
+Should be compatible with both releases of hardware.
+
+Emulates the MSX1 with 64k in slot 3, BIOS/BASIC in slot 0, cartridges in slots 1 and 2 or disk in slot 2, F18A, 60Hz
+
+Place the ROM files in the MSX folder:
+- MSX.ROM (32k)
+- DISK.ROM (16k)
+- Alternately, C-BIOS as CBIOS.ROM and CBLOGO.ROM will let you run cartridges without these.
+
+Supported software:
+- Cartridges *.ROM or *.MX1 up to 368k (plain, ASCII 8/16k, Konami, Konami SCC)
+- Disks *.DSK (360k or 720k)
+- Tapes *.CAS
+
+Press F12 for the disk menu.
+
+Special keys:
+- ALT = graph/Code
+- F1-F5 = F1-F5, or F6-F10 with shift
+- F7/End = SELECT
+- F8/Page Up = STOP (Ctrl+STOP to break BASIC)
+- F9 = the dead key(?)
+- F10 = Numeric keypad comma
+- F12 = disk menu
+- Control+Alt+Delete = reset
+
+One joystick is supported in either port.
+
+Do not remove the SD card while the LED is blinking - wait for it to be steady for 2 seconds.
+
