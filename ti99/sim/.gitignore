@@ -1,0 +1,10 @@
+obj*/
+out.*
+ref_cpu.cpp
+ref_model.inc
+speech/tms5200_tab.hex
+ref_kb.inc
+keys/ti_keymap.hex
+core/*.hex
+core/*_syn.v
+core/ghdlwork/

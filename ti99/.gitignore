@@ -1,0 +1,7 @@
+build/*
+!build/Makefile
+loader/*.o
+loader/*.elf
+loader/*.bin
+loader/*.map
+loader/*.lst
