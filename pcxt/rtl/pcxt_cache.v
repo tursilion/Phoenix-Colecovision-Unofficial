@@ -26,13 +26,14 @@ module pcxt_cache (
     input             mreq,
     input       [3:0] wmask,
     output            ce,           // clock enable for the CPU
+    output            c_busy,       // a line is on its way
 
-    // pcxt_mem
+    // pcxt_pager, and from there pcxt_mem
     output reg        c_req = 0,
     input             c_ack,
     output reg        c_flush = 0,
     output reg [10:0] c_flush_line = 0,
-    output reg [10:0] c_fill_line = 0,
+    output reg [11:0] c_fill_line = 0,  // address [19:8]
     output reg  [2:0] c_blk = 0,
     input             mclk,         // 100MHz
     input      [10:0] ca_addr,
@@ -79,6 +80,7 @@ module pcxt_cache (
 
     wire hit = |fit;
     wire st0 = !busy;
+    assign c_busy = busy;
     assign ce = st0 && (~mreq || hit);
 
     wire [2:0] blk  = {fit[4] | fit[5] | fit[6] | fit[7], fit[2] | fit[3] | fit[6] | fit[7], fit[1] | fit[3] | fit[5] | fit[7]};
@@ -154,7 +156,7 @@ module pcxt_cache (
                     7: begin c_flush_line <= cache7[14:4]; cache7[16:4] <= addr[20:8]; cache7[0] <= 1'b0; end
                 endcase
                 c_flush <= dirty;
-                c_fill_line <= addr[18:8];
+                c_fill_line <= addr[19:8];
                 c_blk <= fblk;
                 c_req <= ~c_req;
                 busy <= 1'b1;

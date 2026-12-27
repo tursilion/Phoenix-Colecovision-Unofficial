@@ -4,13 +4,15 @@
 // Based on the Next186 SoC (Nicolae Dumitrache, LGPL) and its ZX-Uno port
 // with the Graphics Gremlin and JTOPL2 (DistWave, @spark2k06, GPLv3).  New
 // here: the SRAM controller and memory map, the MCGA-style HDMI video, the
-// SD card port, the audio filter and the throttle.
+// SD card port, the pager, the audio filter and the throttle.
 //
 // Clocks: everything runs from the 25MHz pixel clock except the SRAM
 // controller (pcxt_mem, 100MHz from the same PLL).
 //
 // Memory map (CPU address, A20 wraps like on an 8088):
-//   00000-6FFFF  448K conventional RAM, SRAM 00000-6FFFF, through the cache
+//   00000-9FFFF  640K conventional RAM, through the cache: 4K pages of it in
+//                SRAM 00000-6FFFF, the others in a file on the SD card
+//                (pcxt_pager.v).  With no page file 448K, 00000-6FFFF
 //   A0000-AFFFF  video window, SRAM 70000-7FFFF, uncached
 //   B8000-BFFFF  video window, SRAM 78000-7FFFF (the upper half of A0000)
 //   F8000-FFFFF  32K BIOS in block RAM (writable, it keeps variables there)
@@ -23,11 +25,7 @@
 //   97  CPU speed: 0 = 25MHz, 1 = 1/3, 2 = 1/9, 3 = 1/36 (about an IBM XT)
 //       (Ctrl+Alt+Keypad -/+)
 //   98  memory size id (3 = Phoenix 448K + video window)
-//   300 SD card: byte write = send a byte (the CPU waits until it is done),
-//       read = last byte received (both halves of a word read),
-//       word write: bit 8 = chip select on; if bit 15 is set, bit 9 =
-//       fast clock (12.5MHz, else 390kHz)
-//   301 SD card: read = last byte received, then send 0FFh (for INSB)
+//   300-30F SD card and paging (pcxt_sd.v)
 //   388/389 Adlib (with ISA-like wait states)
 //   3C6-3C9, 3D4/3D5, 3D8-3DA video (pcxt_video.v)
 //
@@ -48,8 +46,8 @@ module pcxt_phoenix (
     output            sram_oe_n,
 
     // SD card
-    output reg        sd_cs_n = 1,
-    output reg        sd_sclk = 0,
+    output            sd_cs_n,
+    output            sd_sclk,
     output            sd_mosi,
     input             sd_miso,
 
@@ -133,7 +131,8 @@ module pcxt_phoenix (
     // Memory decode
     // ------------------------------------------------------------------
     wire [19:0] A = ADDR[19:0];
-    wire a_ram   = A[19:16] < 4'h7;
+    wire pg_on;                 // 640K: the SRAM holds pages of it
+    wire a_ram   = A[19:16] < 4'h7 || (pg_on && A[19:17] < 3'd5);
     wire a_vid   = A[19:16] == 4'ha || A[19:15] == 5'b10111;
     wire a_bios  = A[19:15] == 5'b11111;
     wire [18:2] vid_phys = A[19:16] == 4'ha ? {3'b111, A[15:2]} : {4'b1111, A[14:2]};
@@ -147,12 +146,11 @@ module pcxt_phoenix (
     wire thr_ok = thr_cnt == 0;
     always @(posedge clk) thr_cnt <= thr_cnt + 1'b1 >= thr_div ? 6'd0 : thr_cnt + 1'b1;
 
-    wire spi_busy;
-    wire sd_port = PORT_ADDR == 16'h0300;
-    wire sd_port2 = PORT_ADDR == 16'h0301;     // read and send 0FFh
+    wire sd_stall;
+    wire sd_port = PORT_ADDR[15:4] == 12'h030;
     wire adlib_port = PORT_ADDR[15:1] == (16'h0388 >> 1);
     reg  [5:0] io_wait = 0;         // ISA-like wait after an Adlib access
-    wire io_stall = (IORQ && (sd_port || sd_port2) && spi_busy) || io_wait != 0;
+    wire io_stall = sd_stall || io_wait != 0;
 
     localparam U_IDLE = 2'd0, U_PEND = 2'd1, U_DONE = 2'd2;
     reg  [1:0] u_state = U_IDLE;
@@ -173,7 +171,9 @@ module pcxt_phoenix (
     // Cache and SRAM
     // ------------------------------------------------------------------
     wire        c_req, c_ack, c_flush;
-    wire [10:0] c_flush_line, c_fill_line;
+    wire [10:0] c_flush_line;
+    wire [11:0] c_fill_line;
+    wire        c_busy;
     wire  [2:0] c_blk;
     wire [10:0] ca_addr;
     wire        ca_we;
@@ -187,6 +187,7 @@ module pcxt_phoenix (
         .mreq         (MREQ & a_ram & pre_ok),
         .wmask        (RAM_WMASK),
         .ce           (cache_ce),
+        .c_busy       (c_busy),
         .c_req        (c_req),
         .c_ack        (c_ack),
         .c_flush      (c_flush),
@@ -198,6 +199,49 @@ module pcxt_phoenix (
         .ca_we        (ca_we),
         .ca_din       (ca_din),
         .ca_dout      (ca_dout)
+    );
+
+    // where the lines are in the SRAM, and the page file
+    wire        pg_hold, pg_init, sd_bytes, pg_busy, pg_lost;
+    wire [31:0] pg_base, p_arg;
+    wire        p_req, p_we, p_cont, p_last, p_buf, p_done, p_err;
+    wire        t_req, t_flush;
+    wire [10:0] t_flush_line, t_fill_line, x_line;
+    wire        x_req, x_ack, x_we, xa_we;
+    wire  [2:0] x_blk;
+    wire  [7:0] xa_dout;
+    pcxt_pager pager (
+        .clk          (clk),
+        .on           (pg_on),
+        .hold         (pg_hold),
+        .init         (pg_init),
+        .bytes        (sd_bytes),
+        .base         (pg_base),
+        .busy         (pg_busy),
+        .lost         (pg_lost),
+        .c_req        (c_req),
+        .c_busy       (c_busy),
+        .c_flush      (c_flush),
+        .c_flush_line (c_flush_line[3:0]),
+        .c_fill_line  (c_fill_line),
+        .c_blk        (c_blk),
+        .t_req        (t_req),
+        .t_flush      (t_flush),
+        .t_flush_line (t_flush_line),
+        .t_fill_line  (t_fill_line),
+        .x_req        (x_req),
+        .x_ack        (x_ack),
+        .x_we         (x_we),
+        .x_line       (x_line),
+        .x_blk        (x_blk),
+        .p_req        (p_req),
+        .p_we         (p_we),
+        .p_cont       (p_cont),
+        .p_last       (p_last),
+        .p_buf        (p_buf),
+        .p_arg        (p_arg),
+        .p_done       (p_done),
+        .p_err        (p_err)
     );
 
     // uncached accesses to the video window
@@ -253,12 +297,19 @@ module pcxt_phoenix (
         .sram_doe     (sram_doe),
         .sram_we_n    (sram_we_n),
         .sram_oe_n    (sram_oe_n),
-        .c_req        (c_req),
+        .c_req        (t_req),
         .c_ack        (c_ack),
-        .c_flush      (c_flush),
-        .c_flush_line (c_flush_line),
-        .c_fill_line  (c_fill_line),
+        .c_flush      (t_flush),
+        .c_flush_line (t_flush_line),
+        .c_fill_line  (t_fill_line),
         .c_blk        (c_blk),
+        .x_req        (x_req),
+        .x_ack        (x_ack),
+        .x_we         (x_we),
+        .x_line       (x_line),
+        .x_blk        (x_blk),
+        .xa_we        (xa_we),
+        .xa_dout      (xa_dout),
         .ca_addr      (ca_addr),
         .ca_we        (ca_we),
         .ca_din       (ca_din),
@@ -337,7 +388,7 @@ module pcxt_phoenix (
     wire [7:0] TIMER_DOUT, KB_DOUT, PIC_DOUT, opl2_dout;
     wire       vid_sel;
     wire [7:0] vid_dout;
-    reg  [7:0] sd_rx = 8'hff;
+    wire [15:0] sd_q;
     reg  [1:0] speaker_on = 0;
     wire       timer_spk, timer_int;
 
@@ -354,7 +405,7 @@ module pcxt_phoenix (
 
     always @(*) begin
         PORT_IN = 16'h0000;
-        if (sd_port || sd_port2) PORT_IN = {sd_rx, sd_rx};
+        if (sd_port)    PORT_IN = sd_q;
         if (KB_OE)      PORT_IN[7:0] = KB_DOUT;
         if (SPEAKER_OE) PORT_IN[7:0] = {2'b00, timer_spk, refresh, 2'b00, speaker_on};
         if (vid_sel)    PORT_IN[7:0] = vid_dout;
@@ -402,15 +453,17 @@ module pcxt_phoenix (
     always @(posedge clk) speed <= speed_sw;
 
     // NMI for the floppy change menu: Ctrl+Alt+F12 (seen by the keyboard
-    // controller) or the pad button.  Held for 40us: the CPU takes NMI on
-    // the rising edge, on a cycle it runs.
+    // controller) or the pad button.  Held for 1000 clocks of the CPU (it may be waiting for a page): the CPU takes NMI on
+    // the rising edge, on a cycle it runs.  Also when a page was lost.
     reg  [2:0] disk_s = 0;
+    reg        lost_s = 0;
     reg  [9:0] nmi_cnt = 0;
     always @(posedge clk) begin
         disk_s <= {disk_s[1:0], disk_btn};
+        lost_s <= pg_lost;
         if (cpu_rst) nmi_cnt <= 0;
-        else if (nmi_button || disk_s[2:1] == 2'b01) nmi_cnt <= 10'd1000;
-        else if (nmi_cnt != 0) nmi_cnt <= nmi_cnt - 1'b1;
+        else if (nmi_button || disk_s[2:1] == 2'b01 || (pg_lost && !lost_s)) nmi_cnt <= 10'd1000;
+        else if (nmi_cnt != 0 && CPU_CE) nmi_cnt <= nmi_cnt - 1'b1;
     end
     assign nmi = nmi_cnt != 0;
 
@@ -474,47 +527,43 @@ module pcxt_phoenix (
     end
 
     // ------------------------------------------------------------------
-    // SD card SPI: one byte per OUT, mode 0
+    // SD card, for the BIOS (ports 300-30F) and the pager
     // ------------------------------------------------------------------
-    reg        sd_fast = 0;
-    reg  [7:0] sd_tx = 8'hff;
-    reg  [3:0] sd_bits = 0;     // bits left
-    reg  [5:0] sd_div = 0;
-    reg        sd_phase = 0;    // 0 = clock low half, 1 = high half
-    assign spi_busy = sd_bits != 0;
-    assign sd_mosi = sd_tx[7];
-    always @(posedge clk) begin
-        if (io_wr && sd_port) begin
-            if (WORD) begin
-                sd_cs_n <= ~CPU_DOUT[8];
-                if (CPU_DOUT[15]) sd_fast <= CPU_DOUT[9];
-            end else begin
-                sd_tx <= CPU_DOUT[7:0];
-                sd_bits <= 4'd8;
-                sd_div <= 0;
-                sd_phase <= 0;
-            end
-        end else if (io_rd && sd_port2) begin
-            sd_tx <= 8'hff;
-            sd_bits <= 4'd8;
-            sd_div <= 0;
-            sd_phase <= 0;
-        end else if (sd_bits != 0) begin
-            if (sd_div == (sd_fast ? 6'd0 : 6'd31)) begin
-                sd_div <= 0;
-                sd_phase <= ~sd_phase;
-                if (!sd_phase) begin
-                    sd_sclk <= 1'b1;
-                    sd_rx <= {sd_rx[6:0], sd_miso};
-                end else begin
-                    sd_sclk <= 1'b0;
-                    sd_tx <= {sd_tx[6:0], 1'b1};
-                    sd_bits <= sd_bits - 1'b1;
-                end
-            end else
-                sd_div <= sd_div + 1'b1;
-        end
-    end
+    pcxt_sd sd (
+        .clk     (clk),
+        .sel     (IORQ && sd_port),
+        .a       (PORT_ADDR[3:1]),
+        .wr      (io_wr),
+        .rd      (io_rd),
+        .word    (WORD),
+        .d       (CPU_DOUT),
+        .q       (sd_q),
+        .stall   (sd_stall),
+        .pg_on   (pg_on),
+        .pg_hold (pg_hold),
+        .pg_init (pg_init),
+        .bytes   (sd_bytes),
+        .pg_base (pg_base),
+        .pg_busy (pg_busy),
+        .pg_lost (pg_lost),
+        .p_req   (p_req),
+        .p_we    (p_we),
+        .p_cont  (p_cont),
+        .p_last  (p_last),
+        .p_buf   (p_buf),
+        .p_arg   (p_arg),
+        .p_done  (p_done),
+        .p_err   (p_err),
+        .mclk    (mclk),
+        .ba_addr (ca_addr),
+        .ba_we   (xa_we),
+        .ba_din  (ca_din),
+        .ba_dout (xa_dout),
+        .cs_n    (sd_cs_n),
+        .sclk    (sd_sclk),
+        .mosi    (sd_mosi),
+        .miso    (sd_miso)
+    );
     assign led = ~sd_cs_n;
 
     // Adlib access: about 1us of wait, like an ISA bus cycle

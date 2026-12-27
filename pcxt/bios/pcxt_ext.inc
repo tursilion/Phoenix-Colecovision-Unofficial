@@ -4,11 +4,10 @@
 ;  - MCGA video: modes 11h (640x480x2) and 13h (320x200x256), the DAC
 ;    functions (INT 10h AH=10h), display identification (AH=1Ah, MCGA),
 ;    font information (AH=11h) and text output in the graphics modes.
-;  - Hard disk images: the SD card's FAT16/FAT32 file system is searched for
-;    *.IMG and *.IMA files in the root folder.  Files of a floppy disk size
-;    are floppy images (pcxt_fd.inc), the others hard disk images; the
-;    chosen one (which must not be fragmented) is the hard disk.  Without
-;    one, the whole card is the disk.
+;  - The SD card's FAT16/FAT32 file system: folders, and in them *.IMG and
+;    *.IMA files.  Files of a floppy disk size are floppy images, the others
+;    hard disk images.  A file must not be fragmented.
+;  - 640K of memory with the page file PAGEFILE.DAT (rtl/pcxt_pager.v).
 ;    The CHS geometry comes from the image's own partition boot sector, so
 ;    images made elsewhere (16 heads, 255 heads) work.
 ;
@@ -32,30 +31,31 @@ fs_rootclus     dd      0               ; FAT32 root folder cluster
 fs_spc          db      0               ; sectors per cluster
 fs_spcsh        db      0               ; log2(sectors per cluster)
 fs_fat32        db      0
-fs_nimg         db      0               ; images found
 fs_clus         dd      0               ; scratch cluster
 fs_cnt          dd      0               ; scratch count
-; the image list fs_img (FS_MAXIMG entries of 20 bytes: 11 name, 4 first
-; cluster, 4 size, 1 pad) is in pcxt_fd.inc
-
-FSBUF           equ     0fa00h          ; sector buffer: BIOS RAM F000:A000-A1FF
+fs_dir          dd      0               ; the folder listed: cluster, 0 = the root
+fs_path         db      PATHLEN dup (0) ; its path, \PCXT\GAMES (empty: the root)
+hd_ent          db      20 dup (0)      ; the hard disk's file (0: none)
+hd_path         db      PATHLEN dup (0) ; and folder
+pg_ent          db      20 dup (0)      ; the page file
+pg_base         dd      0
+pg_on           db      0
+pg_stamp        db      16 dup (0)      ; what its first sector says
 
 ; ============================================================ messages ====
-msg_nocard      db      'No SD card', 13, 10, 0
-msg_noimg       db      'No .IMG file, using the whole SD card', 13, 10, 0
-msg_frag        db      ' is fragmented: copy it again to a freshly formatted card', 13, 10, 0
-msg_using       db      'Hard disk: ', 0
-msg_pick        db      'Choose a hard disk image (1-', 0
-msg_pick2       db      ', Enter = 1): ', 0
-msg_crlf        db      13, 10, 0
 msg_mb          db      ' MB', 13, 10, 0
-bioscont        db      13, 10, 'Phoenix PC/XT: 80186 (Next186) at 25MHz, 448K RAM, MCGA, Adlib', 13, 10
+msg_crlf        db      13, 10, 0
+msg_mem1        db      'Memory:    ', 0
+msg_mem2        db      'K', 13, 10, 0
+msg_hd          db      'Hard disk: ', 0
+msg_fd          db      'Floppy:    ', 0
+msg_none        db      'none', 13, 10, 0
+bioscont        db      13, 10, 'Phoenix PC/XT: 80186 (Next186) at 25MHz, MCGA, Adlib', 13, 10
                 db      'Ctrl+Alt+Keypad -/+: CPU speed', 13, 10, 13, 10, 0
 
 ; SD card address of sector DX:AX: SDHC cards take sector numbers, older
 ; cards byte addresses
 sdaddr proc near
-        mov     byte ptr cs:[sd_busy], 1 ; until sdr1 (the menu's F5 checks it)
         cmp     byte ptr cs:[sdtype], 1
         jz      short sdaddr1
         mov     dh, dl
@@ -88,14 +88,12 @@ fs_read1:
         pop     es
         xor     bx, bx
         mov     cx, 1
-        push    ax
-        push    dx
         call    sdread
-        pop     dx
-        pop     cx
         cmp     ax, 1
         jb      short fs_read_err
-        mov     word ptr cs:[fs_cur], cx
+        mov     ax, word ptr cs:[fs_lba]
+        mov     dx, word ptr cs:[fs_lba+2]
+        mov     word ptr cs:[fs_cur], ax
         mov     word ptr cs:[fs_cur+2], dx
 fs_read_ok:
         clc
@@ -181,62 +179,173 @@ fs_fatsec proc near
         jmp     fs_read
 fs_fatsec endp
 
-; look at one folder sector in FSBUF:0000 and note *.IMG files.
-; ZF=1 when the end of the folder was found.
+;---------------------------------------------------------------------
+; look at one folder sector in FSBUF:0000: folders and images go into the
+; list.  ZF=1 when the end of the folder was found.
 fs_scan proc near
         push    FSBUF
         pop     ds
+        push    cs
+        pop     es
         xor     si, si
 fs_scan1:
         mov     al, [si]
         test    al, al
-        jz      short fs_scan_x         ; end of folder (ZF=1)
+        jnz     short fs_scan1a
+        ret                             ; end of folder (ZF=1)
+fs_scan1a:
         cmp     al, 0e5h
-        je      short fs_scan_next
-        test    byte ptr [si+0bh], 18h  ; folder or volume label (incl. LFN)
-        jnz     short fs_scan_next
+        je      fs_scan_next
+        mov     bl, [si+0bh]
+        test    bl, 0eh                 ; hidden, system, volume label (or LFN)
+        jnz     fs_scan_next
+        mov     bh, T_DIR
+        test    bl, 10h
+        jz      short fs_scan2
+        cmp     al, '.'                 ; "." no, ".." yes
+        jne     short fs_scan_add
+        cmp     byte ptr [si+1], '.'
+        je      short fs_scan_add
+        jmp     fs_scan_next
+fs_scan2:
+        push    si
+        mov     di, offset pg_name
+        mov     cx, 11
+        repe    cmpsb
+        pop     si
+        mov     bh, T_PAGE
+        je      short fs_scan_page
         cmp     word ptr [si+8], 'MI'   ; "IM"
         jne     short fs_scan_next
         cmp     byte ptr [si+10], 'G'   ; IMG or IMA
-        je      short fs_scan2
+        je      short fs_scan3
         cmp     byte ptr [si+10], 'A'
         jne     short fs_scan_next
-fs_scan2:
-        mov     al, cs:[fs_nimg]
-        cmp     al, FS_MAXIMG
+fs_scan3:
+        mov     ax, [si+1ch]
+        mov     dx, [si+1eh]
+        mov     cx, ax
+        or      cx, dx
+        jz      short fs_scan_next      ; empty
+        call    fd_sectors
+        mov     bh, T_HD
+        jc      short fs_scan_add
+        mov     bh, T_FD
+fs_scan_add:
+        mov     cl, cs:[fs_n]
+        cmp     cl, FS_MAX
         jae     short fs_scan_next
-        inc     byte ptr cs:[fs_nimg]
-        mov     ah, 20
-        mul     ah
-        mov     di, ax
-        add     di, offset fs_img
-        push    si
+        inc     byte ptr cs:[fs_n]
+        ; the place for it: after those that sort before it
+        mov     al, 20
+        mul     cl
+        add     ax, fs_list
+        mov     di, ax                  ; the end of the list
+fs_scan4:
+        cmp     di, fs_list
+        je      short fs_scan6
+        call    fs_before               ; does it go before the one before DI?
+        jnc     short fs_scan6
+        push    si                      ; move that one up
+        push    ds
         push    cs
-        pop     es
+        pop     ds
+        lea     si, [di-20]
+        mov     cx, 10
+        rep     movsw
+        pop     ds
+        pop     si
+        sub     di, 40
+        jmp     short fs_scan4
+fs_scan6:
+        call    fs_entry
+        jmp     short fs_scan_next
+fs_scan_page:
+        mov     di, offset pg_ent
+        call    fs_entry
+fs_scan_next:
+        add     si, 32
+        cmp     si, 512
+        jae     short fs_scan_x
+        jmp     fs_scan1
+fs_scan_x:
+        or      si, si                  ; ZF=0
+        ret
+fs_scan endp
+
+; make the entry ES:DI from the folder's [SI], type BH
+fs_entry proc near
+        push    si
         mov     cx, 11
-        rep     movsb                   ; name
+        rep     movsb
         pop     si
         mov     ax, [si+1ah]            ; first cluster
         stosw
         mov     ax, [si+14h]
+        cmp     byte ptr cs:[fs_fat32], 0
+        jne     short fs_entry1
+        xor     ax, ax
+fs_entry1:
         stosw
         mov     ax, [si+1ch]            ; size
         stosw
         mov     ax, [si+1eh]
         stosw
-fs_scan_next:
-        add     si, 32
-        cmp     si, 512
-        jb      short fs_scan1
-        or      si, si                  ; ZF=0
-fs_scan_x:
+        mov     al, bh
+        stosb
         ret
-fs_scan endp
+fs_entry endp
 
-; Find the volume and the *.IMG files.  CF=1 if there is no FAT volume.
+; CF=1 if [SI] (type BH) sorts before the entry at CS:DI-20: folders first,
+; then by name
+fs_before proc near
+        push    si
+        push    di
+        sub     di, 20
+        mov     al, es:[di+E_TYPE]
+        cmp     al, 1
+        cmc
+        sbb     al, al                  ; 0 for a folder, 0FFh for a file
+        mov     ah, bh
+        cmp     ah, 1
+        cmc
+        sbb     ah, ah
+        cmp     ah, al
+        jne     short fs_before_x
+        mov     cx, 11
+        repe    cmpsb
+fs_before_x:
+        pop     di
+        pop     si
+        ret
+fs_before endp
+
+pg_name         db      'PAGEFILEDAT'
+start_name      db      'PCXT       '
+
+; DX:AX = size in bytes -> AX = sectors, CS:BX = fd_geo entry; CF=1 if it is
+; not a floppy's
+fd_sectors proc near
+        test    ax, 1ffh
+        jnz     short fd_sectors_no
+        cmp     dx, 40h                 ; 4M
+        jae     short fd_sectors_no
+        push    cx
+        mov     cl, 9
+        shr     ax, cl
+        mov     cl, 7
+        shl     dx, cl
+        pop     cx
+        or      ax, dx
+        jmp     fd_findgeo
+fd_sectors_no:
+        stc
+        ret
+fd_sectors endp
+
+; Find the volume.  CF=1 if there is no FAT volume.
 fs_mount proc near
         xor     ax, ax
-        mov     byte ptr cs:[fs_nimg], al
         mov     word ptr cs:[fs_lba], ax
         mov     word ptr cs:[fs_lba+2], ax
         mov     word ptr cs:[fs_part], ax
@@ -331,7 +440,28 @@ fs_mount6:
         mov     ax, ds:[2eh]
         mov     word ptr cs:[fs_rootclus+2], ax
 
-        ; scan the root folder
+        clc
+        ret
+fs_mount endp
+
+; List the folder fs_dir
+fs_ls proc near
+        push    ds
+        push    es
+        pusha
+        call    fs_ls0
+        popa
+        pop     es
+        pop     ds
+        ret
+fs_ls endp
+fs_ls0 proc near
+        mov     byte ptr cs:[fs_n], 0
+        mov     ax, word ptr cs:[fs_dir]
+        mov     dx, word ptr cs:[fs_dir+2]
+        mov     cx, ax
+        or      cx, dx
+        jnz     short fs_mount32a
         cmp     byte ptr cs:[fs_fat32], 0
         jne     short fs_mount32
         mov     ax, word ptr cs:[fs_root]
@@ -390,7 +520,198 @@ fs_mount32b:
         call    fs_next
         jc      short fs_mount_ok
         jmp     short fs_mount32a
-fs_mount endp
+fs_ls0 endp
+
+; find the entry whose name is that of CS:SI -> CS:DI, CF=1 if there is none
+fs_find proc near
+        push    ds
+        push    es
+        push    cx
+        push    dx
+        push    cs
+        pop     ds
+        push    cs
+        pop     es
+        mov     di, fs_list
+        mov     dl, ds:[fs_n]
+fs_find1:
+        sub     dl, 1
+        jc      short fs_find_x
+        push    si
+        push    di
+        mov     cx, 11
+        repe    cmpsb
+        pop     di
+        pop     si
+        je      short fs_find_x         ; (CF=0)
+        add     di, 20
+        jmp     short fs_find1
+fs_find_x:
+        pop     dx
+        pop     cx
+        pop     es
+        pop     ds
+        ret
+fs_find endp
+
+; go to the folder of entry CS:DI and list it.  CF=1 if the path would be
+; too long.
+fs_cd proc near
+        pusha
+        push    ds
+        push    es
+        push    cs
+        pop     ds
+        push    cs
+        pop     es
+        mov     ax, [di+E_CLUS]
+        mov     dx, [di+E_CLUS+2]
+        mov     si, di
+        ; the end of the path
+        mov     di, offset fs_path
+        mov     bx, di                  ; its last part
+fs_cd1:
+        cmp     byte ptr [di], 0
+        je      short fs_cd2
+        cmp     byte ptr [di], '\'
+        jne     short fs_cd1a
+        mov     bx, di
+fs_cd1a:
+        inc     di
+        jmp     short fs_cd1
+fs_cd2:
+        cmp     byte ptr [si], '.'
+        jne     short fs_cd3
+        mov     byte ptr [bx], 0        ; up
+        jmp     short fs_cd6
+fs_cd3:
+        cmp     di, offset fs_path + PATHLEN - 14
+        cmc
+        jc      short fs_cd_x
+        push    ax
+        mov     al, '\'
+        stosb
+        mov     cx, 11
+fs_cd4:
+        cmp     cx, 3
+        jne     short fs_cd4a
+        cmp     byte ptr [si], ' '
+        je      short fs_cd5
+        mov     al, '.'
+        stosb
+fs_cd4a:
+        lodsb
+        cmp     al, ' '
+        je      short fs_cd4b
+        stosb
+fs_cd4b:
+        loop    fs_cd4
+fs_cd5:
+        mov     al, 0
+        stosb
+        pop     ax
+fs_cd6:
+        mov     word ptr [fs_dir], ax
+        mov     word ptr [fs_dir+2], dx
+        call    fs_ls
+        clc
+fs_cd_x:
+        pop     es
+        pop     ds
+        popa
+        ret
+fs_cd endp
+
+; list the root
+fs_root_ls proc near
+        mov     word ptr cs:[fs_dir], 0
+        mov     word ptr cs:[fs_dir+2], 0
+        mov     byte ptr cs:[fs_path], 0
+        jmp     fs_ls
+fs_root_ls endp
+
+; list the folder with the path CS:SI.  CF=1 if it isn't there (then the
+; list is that of the last one that is).
+fs_walk proc near
+        pusha
+        push    ds
+        push    es
+        push    cs
+        pop     ds
+        push    cs
+        pop     es
+        call    fs_root_ls
+fs_walk1:
+        lodsb                           ; the backslash, or the end
+        test    al, al
+        jz      short fs_walk_x         ; (CF=0)
+        ; the next part as an 11 character name
+        mov     di, offset fs_part8
+        mov     al, ' '
+        mov     cx, 11
+        rep     stosb
+        mov     di, offset fs_part8
+fs_walk2:
+        mov     al, [si]
+        test    al, al
+        jz      short fs_walk4
+        cmp     al, '\'
+        je      short fs_walk4
+        inc     si
+        cmp     al, '.'
+        jne     short fs_walk3
+        mov     di, offset fs_part8 + 8
+        jmp     short fs_walk2
+fs_walk3:
+        stosb
+        jmp     short fs_walk2
+fs_walk4:
+        push    si
+        mov     si, offset fs_part8
+        call    fs_find
+        pop     si
+        jc      short fs_walk_x
+        cmp     byte ptr [di+E_TYPE], T_DIR
+        stc
+        jne     short fs_walk_x
+        call    fs_cd
+        jnc     short fs_walk1
+fs_walk_x:
+        pop     es
+        pop     ds
+        popa
+        ret
+fs_walk endp
+fs_part8        db      13 dup (0)
+fs_n            db      0               ; entries in the list
+
+; copy PATHLEN bytes, CS:SI to CS:DI
+cp_path proc near
+        push    cx
+        mov     cx, PATHLEN
+        jmp     short cp_bytes
+cp_path endp
+; copy an entry, CS:SI to CS:DI
+cp_ent proc near
+        push    cx
+        mov     cx, 20
+cp_bytes:
+        push    si
+        push    di
+        push    ds
+        push    es
+        push    cs
+        pop     ds
+        push    cs
+        pop     es
+        rep     movsb
+        pop     es
+        pop     ds
+        pop     di
+        pop     si
+        pop     cx
+        ret
+cp_ent endp
 
 ; ZF=1 if FSBUF:0000 is a FAT boot sector (jump, 512 bytes a sector,
 ; sectors per cluster a power of two)
@@ -415,6 +736,15 @@ fs_isvbr_no:
         inc     al                      ; ZF=0
         ret
 fs_isvbr endp
+
+; print the folder CS:SI and the name of entry CS:BX
+fs_prpath proc near
+        call    prcs
+        mov     ax, 0e00h + '\'
+        int     10h
+        mov     si, bx
+        jmp     short fs_prname
+fs_prpath endp
 
 ; print the 8.3 name at CS:SI (11 bytes)
 fs_prname proc near
@@ -452,73 +782,195 @@ prcs proc near
         ret
 prcs endp
 
-; Choose the hard disk.  In: AX = card size in kilosectors.  Out: AX =
-; HDSize (kilosectors, 0 = none), hd_base / hd_secs / geometry set.
-hd_mount proc near
+; ================================================= the 640K of memory ====
+
+; Paging off: 448K, as after power-on.  What is in memory is lost, except
+; for the first 4K.
+pg_off proc near
+        push    ds
+        pusha
+        cld
+        mov     byte ptr cs:[nmi_in], 0
+        mov     byte ptr cs:[sd_busy], 0
+        mov     byte ptr cs:[pg_on], 0
+        mov     dx, 30ah
+        mov     ax, 3                   ; hold
+        out     dx, ax
+        mov     dx, 308h
+pg_off1:
+        in      ax, dx
+        test    al, 5
+        jnz     short pg_off1
+        ; only lines of the first 4K in the cache
+        push    0
+        pop     ds
+        xor     si, si
+        mov     cx, 16
+pg_off2:
+        mov     al, [si]
+        add     si, 100h
+        loop    pg_off2
+        mov     dx, 30ah
+        mov     ax, 4
+        out     dx, ax
+        popa
+        pop     ds
+        ret
+pg_off endp
+
+; Paging on, if the page file is there: pg_ent, of 640K, in one piece
+pg_start proc near
+        pusha
         push    ds
         push    es
-        push    bx
-        push    cx
-        push    dx
-        push    si
-        push    di
-        call    fd_reset
-        ; default: the whole card
-        mov     word ptr cs:[hd_base], 0
-        mov     word ptr cs:[hd_base+2], 0
-        mov     dx, ax
-        mov     cl, 10
-        shl     ax, cl
-        mov     cl, 6
-        shr     dx, cl
-        mov     word ptr cs:[hd_secs], ax
-        mov     word ptr cs:[hd_secs+2], dx
-        mov     word ptr cs:[hd_heads], 255
-        mov     word ptr cs:[hd_spt], 63
-        mov     ax, word ptr cs:[hd_secs]
-        or      ax, dx
-        jnz     short hd_mount1
-        mov     si, offset msg_nocard
-        call    prcs
-        xor     ax, ax
-        jmp     hd_mount_x
-hd_mount1:
-        call    fs_mount
-        jc      short hd_whole
-        call    fd_split                ; floppy images to their own list
-        mov     al, cs:[fs_nimg]
-        test    al, al
-        jz      short hd_whole
-        xor     bx, bx                  ; image 0
-        cmp     al, 1
-        je      short hd_image
-        call    hd_pick
-        jmp     short hd_image
-hd_whole:
-        mov     si, offset msg_noimg
-        call    prcs
-        jmp     hd_geom
-
-hd_image:
-        ; BX = image number
-        mov     al, 20
-        mul     bl
-        mov     si, ax
-        add     si, offset fs_img
-        mov     di, si
+        push    cs
+        pop     ds
+        push    cs
+        pop     es
+        mov     si, offset pg_ent
+        cmp     byte ptr [si], 0
+        jz      pg_start_x
+        mov     word ptr [m_note], offset msg_pgsmall
+        cmp     word ptr [si+E_SIZE+2], 0ah     ; 0A0000h
+        jb      pg_start_x
+        mov     word ptr [m_note], offset msg_pgfrag
         call    img_check
-        jnc     short hd_image3
-        mov     si, di
-        call    fs_prname
-        mov     si, offset msg_frag
-        call    prcs
+        jc      pg_start_x
+        mov     word ptr [pg_base], ax
+        mov     word ptr [pg_base+2], dx
+        ; its first 4K are not used for paging (the first page always stays
+        ; in memory): mark them, to know the card again
+        mov     word ptr [m_note], offset msg_pgerr
+        call    pg_first
+        jc      pg_start_x
+        push    FSBUF
+        pop     ds
+        mov     si, offset pg_sig
+        xor     di, di
+        mov     cx, 8
+        push    es
+        push    ds
+        pop     es
+pg_start1:
+        lods    byte ptr cs:[si]
+        scasb
+        jne     short pg_start2
+        loop    pg_start1
+        jmp     short pg_start3
+pg_start2:
+        mov     si, offset pg_sig       ; a new one: with a random number
+        xor     di, di
+        mov     cx, 8
+        rep     movs byte ptr es:[di], byte ptr cs:[si]
         xor     ax, ax
-        jmp     hd_mount_x
-hd_image3:
+        out     43h, al
+        in      al, 40h
+        mov     ah, al
+        in      al, 40h
+        stosw
+        xor     ax, 5aa5h
+        stosw
+        xor     ax, ax
+        stosw
+        stosw
+pg_start3:
+        add     word ptr ds:[12], 1
+        adc     word ptr ds:[14], 0
+        xor     si, si
+        pop     es
+        mov     di, offset pg_stamp
+        mov     cx, 16
+        rep     movsb
+        push    FSBUF
+        pop     es
+        xor     bx, bx
+        mov     ax, word ptr cs:[pg_base]
+        mov     dx, word ptr cs:[pg_base+2]
+        mov     cx, 1
+        call    sdwrite
+        push    cs
+        pop     ds
+        cmp     ax, 1
+        jne     short pg_start_x
+        mov     word ptr [m_note], 0
+        mov     ax, word ptr [pg_base]
+        mov     dx, word ptr [pg_base+2]
+        call    sdaddr
+        push    dx
+        mov     dx, 304h
+        out     dx, ax
+        pop     ax
+        mov     dx, 306h
+        out     dx, ax
+        mov     dx, 30ah
+        mov     ax, 9
+        out     dx, ax
+        mov     byte ptr [pg_on], 1
+pg_start_x:
+        pop     es
+        pop     ds
+        popa
+        ret
+pg_start endp
+
+; read the page file's first sector.  CF=1 on error
+pg_first proc near
+        push    ax
+        mov     word ptr cs:[fs_cur], -1
+        mov     word ptr cs:[fs_cur+2], -1
+        mov     ax, word ptr cs:[pg_base]
+        mov     word ptr cs:[fs_lba], ax
+        mov     ax, word ptr cs:[pg_base+2]
+        mov     word ptr cs:[fs_lba+2], ax
+        pop     ax
+        jmp     fs_read
+pg_first endp
+
+; Is this the card with our page file?  CF=1 if not
+pg_check proc near
+        push    ds
+        push    es
+        pusha
+        call    pg_first
+        jc      short pg_check_x
+        push    cs
+        pop     ds
+        push    FSBUF
+        pop     es
+        mov     si, offset pg_stamp
+        xor     di, di
+        mov     cx, 16
+        repe    cmpsb
+        je      short pg_check_x        ; (CF=0)
+        stc
+pg_check_x:
+        popa
+        pop     es
+        pop     ds
+        ret
+pg_check endp
+
+pg_sig          db      'XTPAGES', 26
+
+; ======================================================== the hard disk ====
+
+; The file CS:DI in the folder fs_path is the hard disk.  CF=1 if it is
+; fragmented.
+hd_select proc near
+        pusha
+        push    ds
+        push    es
+        mov     si, di
+        call    img_check
+        jnc     short hd_select1
+        jmp     hd_select_x
+hd_select1:
         mov     word ptr cs:[hd_base], ax
         mov     word ptr cs:[hd_base+2], dx
-        mov     ax, word ptr cs:[di+15]
-        mov     dx, word ptr cs:[di+17]
+        mov     di, offset hd_ent
+        call    cp_ent
+        mov     ax, word ptr cs:[di+E_SIZE]
+        mov     dx, word ptr cs:[di+E_SIZE+2]
         mov     cx, 9
 hd_image4:
         shr     dx, 1
@@ -526,15 +978,12 @@ hd_image4:
         loop    hd_image4
         mov     word ptr cs:[hd_secs], ax
         mov     word ptr cs:[hd_secs+2], dx
-        mov     si, offset msg_using
-        call    prcs
-        mov     si, di
-        call    fs_prname
-
-hd_geom:
+        mov     si, offset fs_path
+        mov     di, offset hd_path
+        call    cp_path
+        mov     word ptr cs:[hd_heads], 255
+        mov     word ptr cs:[hd_spt], 63
         ; geometry from the disk's first partition boot sector
-        mov     word ptr cs:[fs_cur], -1
-        mov     word ptr cs:[fs_cur+2], -1
         mov     ax, word ptr cs:[hd_base]
         mov     dx, word ptr cs:[hd_base+2]
         mov     word ptr cs:[fs_lba], ax
@@ -570,42 +1019,39 @@ hd_geom2:
         ja      short hd_size
         mov     cs:[hd_heads], ax
         mov     cs:[hd_spt], cx
-
 hd_size:
-        ; HDSize = sectors / 1024, at least 1
+        clc
+hd_select_x:
+        pop     es
+        pop     ds
+        popa
+        ret
+hd_select endp
+
+; AX = the hard disk's size in kilosectors, at least 1; 0 if there is none
+hd_kilo proc near
+        push    cx
+        push    dx
+        xor     ax, ax
+        cmp     byte ptr cs:[hd_ent], 0
+        je      short hd_kilo_x
         mov     ax, word ptr cs:[hd_secs]
         mov     dx, word ptr cs:[hd_secs+2]
         mov     cx, 10
-hd_size1:
+hd_kilo1:
         shr     dx, 1
         rcr     ax, 1
-        loop    hd_size1
+        loop    hd_kilo1
         test    ax, ax
-        jnz     short hd_size2
+        jnz     short hd_kilo_x
         inc     ax
-hd_size2:
-        push    ax
-        mov     ax, ' ' + 0e00h
-        int     10h
-        pop     ax
-        push    ax
-        shr     ax, 1
-        call    dispAX
-        mov     si, offset msg_mb
-        call    prcs
-        pop     ax
-hd_mount_x:
-        pop     di
-        pop     si
+hd_kilo_x:
         pop     dx
         pop     cx
-        pop     bx
-        pop     es
-        pop     ds
         ret
-hd_mount endp
+hd_kilo endp
 
-; Check that image CS:SI (an fs_img entry) is not fragmented.
+; Check that the file CS:SI (an entry) is not fragmented.
 ; Out: CF=1 if it is (or the FAT can't be read), else DX:AX = its first
 ; card sector.
 img_check proc near
@@ -679,60 +1125,6 @@ img_ck3:
         clc
         jmp     short img_check_x
 img_check endp
-
-; list the images and wait for a number key.  Out: BX = image number.
-hd_pick proc near
-        xor     bx, bx
-hd_pick1:
-        mov     al, bl
-        add     al, '1'
-        mov     ah, 0eh
-        int     10h
-        mov     ax, 0e2eh
-        int     10h
-        mov     ax, 0e20h
-        int     10h
-        mov     al, 20
-        mul     bl
-        mov     si, ax
-        add     si, offset fs_img
-        call    fs_prname
-        mov     si, offset msg_crlf
-        call    prcs
-        inc     bx
-        cmp     bl, cs:[fs_nimg]
-        jb      short hd_pick1
-        mov     si, offset msg_pick
-        call    prcs
-        mov     al, cs:[fs_nimg]
-        add     al, '0'
-        mov     ah, 0eh
-        int     10h
-        mov     si, offset msg_pick2
-        call    prcs
-hd_pick2:
-        xor     ah, ah
-        int     16h
-        cmp     al, 13
-        je      short hd_pick_1
-        sub     al, '1'
-        jb      short hd_pick2
-        cmp     al, cs:[fs_nimg]
-        jae     short hd_pick2
-        mov     bl, al
-        xor     bh, bh
-        add     al, '1'
-        jmp     short hd_pick3
-hd_pick_1:
-        xor     bx, bx
-        mov     al, '1'
-hd_pick3:
-        mov     ah, 0eh
-        int     10h
-        mov     si, offset msg_crlf
-        call    prcs
-        ret
-hd_pick endp
 
 ; INT 13h sector translation: DX:AX = disk sector, CX = sectors.  Jumps to
 ; the routine whose address is on the stack with DX:AX = card sector, or

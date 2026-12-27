@@ -17,7 +17,7 @@ PYTHON         ?= $(ROOT)/tools/python/venv/bin/python
 FREEDOS        := ../ext/freedos
 
 RTL  := ../rtl
-SRCS := $(RTL)/pcxt_phoenix.v $(RTL)/pcxt_mem.v $(RTL)/pcxt_cache.v $(RTL)/pcxt_video.v \
+SRCS := $(RTL)/pcxt_phoenix.v $(RTL)/pcxt_mem.v $(RTL)/pcxt_cache.v $(RTL)/pcxt_pager.v $(RTL)/pcxt_sd.v $(RTL)/pcxt_video.v \
         $(RTL)/unit186.v $(RTL)/PIC_8259.v $(RTL)/timer8253.v $(RTL)/KB_8042.v \
         $(wildcard $(RTL)/next186/*.v) $(wildcard $(RTL)/jtopl2/*.v)
 MEMS := bios0.hex bios1.hex bios2.hex bios3.hex font8x8.hex dac_default.hex
@@ -84,7 +84,22 @@ sdv.img: tests/vidrw.com mkhdd.py mbr.bin fdboot16.bin
 	  COMMAND.COM=$(FREEDOS)/freecom/plainedt/command.com AUTOEXEC.BAT=out/autoexec.vrw VIDRW.COM=tests/vidrw.com
 	$(PYTHON) mkhdd.py card $@ fat16 --size-mb 64 DOSV.IMG=out/dosv.img
 vidrw: all sdv.img
-	$(SIM) --sd sdv.img --ms 12000 --text
+	$(SIM) --sd sdv.img --keys '2700:|' --ms 12000 --text
+
+# 640K with the page file: MEMTEST.COM 1 from AUTOEXEC.BAT.  The images are in
+# the folder PCXT.
+tests/memtest.com: tests/memtest.asm
+	nasm -f bin $< -o $@
+out/PAGEFILE.DAT:
+	mkdir -p out
+	python3 $(ROOT)/tools/xt_pagefile.py $@
+sdm.img: tests/memtest.com out/PAGEFILE.DAT mkhdd.py mbr.bin fdboot16.bin
+	printf 'MEMTEST 1\r\n' > out/autoexec.mem
+	$(PYTHON) mkhdd.py hdd out/dosm.img --size-mb 32 KERNEL.SYS=$(FREEDOS)/kernel/bin/kernel.sys \
+	  COMMAND.COM=$(FREEDOS)/freecom/plainedt/command.com AUTOEXEC.BAT=out/autoexec.mem MEMTEST.COM=tests/memtest.com
+	$(PYTHON) mkhdd.py card $@ fat16 --size-mb 64 PCXT/DOSM.IMG=out/dosm.img PCXT/PAGEFILE.DAT=out/PAGEFILE.DAT
+memtest: all sdm.img
+	$(SIM) --sd sdm.img --keys '1700:|' --ms 9000 --text
 
 # speed levels: SPEED.COM from AUTOEXEC.BAT
 sds.img: tests/speed.com mkhdd.py mbr.bin fdboot16.bin
@@ -94,17 +109,21 @@ sds.img: tests/speed.com mkhdd.py mbr.bin fdboot16.bin
 	  COMMAND.COM=$(FREEDOS)/freecom/plainedt/command.com AUTOEXEC.BAT=out/autoexec.spd SPEED.COM=tests/speed.com
 	$(PYTHON) mkhdd.py card $@ fat16 --size-mb 64 DOSS.IMG=out/doss.img
 speedtest: all sds.img
-	$(SIM) --sd sds.img --ms 11000 --text
+	$(SIM) --sd sds.img --keys '2700:|' --ms 11000 --text
 
 # Files for a real SD card (out/card): PCXT.IMG, a 32MB FreeDOS hard disk
-# with the tests and TOPBENCH, and FREEDOS.IMA, a bootable FreeDOS floppy
-card: out/card/PCXT.IMG out/card/FREEDOS.IMA
-out/card/PCXT.IMG: mkhdd.py mbr.bin fdboot16.bin tests/test13.com tests/adlib.com tests/speed.com tests/vidrw.com $(TOPB)/TOPBENCH.EXE
+# with the tests and TOPBENCH, FREEDOS.IMA, a bootable FreeDOS floppy, and the
+# page file.  They go into the folder PCXT.
+card: out/card/PCXT.IMG out/card/FREEDOS.IMA out/card/PAGEFILE.DAT
+out/card/PAGEFILE.DAT:
 	mkdir -p out/card
-	printf '@ECHO OFF\r\nECHO Phoenix PC/XT: TEST13 = MCGA + Adlib, ADLIB = Adlib music, SPEED = speed levels, VIDRW = video memory test, TOPBENCH = benchmark\r\n' > out/autoexec.hd
+	python3 $(ROOT)/tools/xt_pagefile.py $@
+out/card/PCXT.IMG: mkhdd.py mbr.bin fdboot16.bin tests/test13.com tests/adlib.com tests/speed.com tests/vidrw.com tests/memtest.com $(TOPB)/TOPBENCH.EXE
+	mkdir -p out/card
+	printf '@ECHO OFF\r\nECHO Phoenix PC/XT: TEST13 = MCGA + Adlib, ADLIB = Adlib music, SPEED = speed levels, VIDRW = video memory test, MEMTEST = memory test, TOPBENCH = benchmark\r\n' > out/autoexec.hd
 	$(PYTHON) mkhdd.py hdd $@ --size-mb 32 KERNEL.SYS=$(FREEDOS)/kernel/bin/kernel.sys \
 	  COMMAND.COM=$(FREEDOS)/freecom/plainedt/command.com AUTOEXEC.BAT=out/autoexec.hd \
-	  TEST13.COM=tests/test13.com ADLIB.COM=tests/adlib.com SPEED.COM=tests/speed.com VIDRW.COM=tests/vidrw.com \
+	  TEST13.COM=tests/test13.com ADLIB.COM=tests/adlib.com SPEED.COM=tests/speed.com VIDRW.COM=tests/vidrw.com MEMTEST.COM=tests/memtest.com \
 	  TOPBENCH.EXE=$(TOPB)/TOPBENCH.EXE DATABASE.INI=$(TOPB)/DATABASE.INI TOPBENCH.TXT=$(TOPB)/TOPBENCH.TXT
 out/card/FREEDOS.IMA: mkhdd.py fdboot12.bin tests/adlib.com
 	mkdir -p out/card
@@ -112,11 +131,14 @@ out/card/FREEDOS.IMA: mkhdd.py fdboot12.bin tests/adlib.com
 	$(PYTHON) mkhdd.py floppy $@ KERNEL.SYS=$(FREEDOS)/kernel/bin/kernel.sys \
 	  COMMAND.COM=$(FREEDOS)/freecom/plainedt/command.com AUTOEXEC.BAT=out/autoexec.fd ADLIB.COM=tests/adlib.com
 
-# simulation card with both: boots the floppy (key 1 at the menu)
-sdf.img: out/card/PCXT.IMG out/card/FREEDOS.IMA
-	$(PYTHON) mkhdd.py card $@ fat32 --mbr --size-mb 64 PCXT.IMG=out/card/PCXT.IMG FREEDOS.IMA=out/card/FREEDOS.IMA
+# simulation card with folders: PCXT has the hard disk, the page file and a
+# folder of floppies.  Boots the floppy (chosen in the menu).
+sdf.img: out/card/PCXT.IMG out/card/FREEDOS.IMA out/PAGEFILE.DAT
+	$(PYTHON) mkhdd.py card $@ fat32 --mbr --size-mb 64 PCXT/PCXT.IMG=out/card/PCXT.IMG \
+	  PCXT/FLOPPIES/FREEDOS.IMA=out/card/FREEDOS.IMA PCXT/FLOPPIES/SECOND.IMA=out/card/FREEDOS.IMA \
+	  PCXT/PAGEFILE.DAT=out/PAGEFILE.DAT ROOT.IMA=out/card/FREEDOS.IMA README.TXT=Makefile
 floppy: all sdf.img
-	$(SIM) --sd sdf.img --ms 9000 --text --keys 4000:1 --ppm out/fd_ --ppm-every 60
+	$(SIM) --sd sdf.img --ms 9500 --text --keys '2700:}}},2900:|,3100:}|,3300:|' --ppm out/fd_ --ppm-every 60
 
 images: dos.img sd32.img sd16.img
 autoexec.bat:
@@ -130,13 +152,13 @@ sd16.img: dos.img
 	$(PYTHON) mkhdd.py card $@ fat16 --size-mb 64 DOS.IMG=dos.img
 
 boot: all sd32.img
-	$(SIM) --sd sd32.img --ms 8000 --text --ppm out/boot --ppm-every 30
+	$(SIM) --sd sd32.img --keys '2700:|' --ms 8000 --text --ppm out/boot --ppm-every 30
 
 clean:
 	rm -rf obj_dir out $(MEMS) *.img mbr.bin autoexec.bat
 
 FORCE:
-.PHONY: all images boot card floppy speedtest vidrw clean FORCE
+.PHONY: all images boot card memtest floppy speedtest vidrw clean FORCE
 
 # MCGA + Adlib test: TEST13.COM runs from AUTOEXEC.BAT
 tests/test13.com: tests/test13.asm
@@ -147,4 +169,4 @@ sdt.img: tests/test13.com mkhdd.py mbr.bin fdboot16.bin
 	  COMMAND.COM=$(FREEDOS)/freecom/plainedt/command.com AUTOEXEC.BAT=autoexec.t13 TEST13.COM=tests/test13.com
 	$(PYTHON) mkhdd.py card $@ fat16 --size-mb 64 DOST.IMG=dost.img
 test13: all sdt.img
-	$(SIM) --sd sdt.img --ms 10000 --text --ppm out/t13_ --ppm-every 15 --wav out/t13.wav
+	$(SIM) --sd sdt.img --keys '2700:|' --ms 10000 --text --ppm out/t13_ --ppm-every 15 --wav out/t13.wav

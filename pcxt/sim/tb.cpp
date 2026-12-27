@@ -1,5 +1,11 @@
 // Verilator testbench for pcxt_phoenix.
 //
+// Environment, for a card that isn't perfect: SDLAT = us before every block
+// read, SDBUSY = us busy after every block written, SDCRC = n: every nth block
+// read arrives with a bad CRC, SDBAD = n: with a bad byte that the CRC doesn't
+// show, SDOUT = ms,ms: the card is out from then till
+// then (and must be set up again).
+//
 //   tb --sd card.img [--ms n] [--ppm prefix] [--ppm-every frames]
 //      [--text] [--keys ms:text,...] [--wav file] [--trace-io]
 //
@@ -52,6 +58,22 @@ struct SdCard {
     size_t wblk = 0;
     std::vector<uint8_t> wdata;
 
+    int lat = 0, busy = 4, badcrc = 0, bad = 0;      // bytes, bytes, blocks
+    bool out_now = false;
+    SdCard() {
+        if (const char *e = getenv("SDLAT")) lat = atof(e) / 0.75;
+        if (const char *e = getenv("SDBUSY")) busy = atof(e) / 0.75;
+        if (const char *e = getenv("SDBAD")) bad = atoi(e);
+        if (const char *e = getenv("SDCRC")) badcrc = atoi(e);
+    }
+    void remove(bool o) {
+        if (o == out_now) return;
+        out_now = o;
+        idle = true; acmd41_count = 0; app = false;
+        out.clear(); cmd.clear(); wstate = 0; streaming = false; last_cs_n = true;
+        fprintf(stderr, "the card is %s\n", o ? "OUT" : "back");
+    }
+
     bool load(const char *p) {
         FILE *f = fopen(p, "rb");
         if (!f) return false;
@@ -67,14 +89,17 @@ struct SdCard {
     }
 
     void push_block(size_t blk) {
+        for (int i = 0; i < lat; ++i) out.push_back(0xFF);
         out.push_back(0xFE);
         uint16_t crc = 0;
         for (int i = 0; i < 512; ++i) {
             size_t a = blk * 512 + i;
             uint8_t d = a < img.size() ? img[a] : 0;
+            if (bad && i == 100 && reads > 1200 && reads % bad == 0) d ^= 4;
             out.push_back(d);
             crc16_add(crc, d);
         }
+        if (badcrc && reads % badcrc == badcrc - 1) crc ^= 0x10;
         out.push_back(crc >> 8);
         out.push_back(crc & 0xFF);
         ++reads;
@@ -92,6 +117,7 @@ struct SdCard {
             out.push_back(idle ? 0x01 : 0x00);
             return;
         }
+        if (idle && (c == 17 || c == 18 || c == 24 || c == 25)) { out.push_back(0x05); return; }
         switch (c) {
         case 0:  idle = true; out.push_back(0x01); break;
         case 8:  out.push_back(r1); out.push_back(0); out.push_back(0);
@@ -151,7 +177,7 @@ struct SdCard {
                 wstate = wmulti ? 1 : 0;
                 out.clear();
                 out.push_back(0x05);
-                for (int i = 0; i < 4; ++i) out.push_back(0x00);
+                for (int i = 0; i < busy; ++i) out.push_back(0x00);
             }
             return;
         }
@@ -172,6 +198,7 @@ struct SdCard {
     }
 
     void step(bool cs_n, bool sclk, bool mosi) {
+        if (out_now) { miso = 1; return; }
         stream();
         if (cs_n) {
             if (!last_cs_n) { bit = 0; cmd.clear(); wstate = 0; streaming = false; }
@@ -257,7 +284,7 @@ struct Ps2Kbd {
 // Scan codes for typing.  The BIOS switches the keyboard to set 1, which
 // the model doesn't track: it simply sends set 1.  '|' is Enter, '~' is
 // Ctrl+Alt+F12, '^' is Caps Lock, '@' is Alt, '`' is Esc, '%' is F5, '<' / '>' are
-// Ctrl+Alt+Keypad - / +.
+// Ctrl+Alt+Keypad - / +, '{' / '}' are up / down, '_' is Backspace.
 static std::vector<uint8_t> scancodes(char c) {
     static const char *keys = "abcdefghijklmnopqrstuvwxyz1234567890 \r.\\-;";
     static const uint8_t codes[] = {0x1E,0x30,0x2E,0x20,0x12,0x21,0x22,0x23,0x17,0x24,0x25,0x26,0x32,
@@ -268,6 +295,19 @@ static std::vector<uint8_t> scancodes(char c) {
     if (c == '@') { v.push_back(0x38); v.push_back(0xB8); return v; }   // Alt
     if (c == '`') { v.push_back(0x01); v.push_back(0x81); return v; }   // Esc
     if (c == '%') { v.push_back(0x3F); v.push_back(0xBF); return v; }   // F5
+    if (c == '{') { v.push_back(0x48); v.push_back(0xC8); return v; }   // up
+    if (c == '}') { v.push_back(0x50); v.push_back(0xD0); return v; }   // down
+    if (c == '_') { v.push_back(0x0E); v.push_back(0x8E); return v; }   // Backspace
+    // as a person types: Ctrl+Alt+F12 still held / let go, Enter down / up, grey arrow down / up
+    switch (c) {
+    case '(': return {0x1D, 0x38, 0x58, 0xD8};
+    case '!': return {0x1D, 0x38, 0xE0, 0x53, 0xE0, 0xD3, 0xB8, 0x9D};      // Ctrl+Alt+Del
+    case ')': return {0xB8, 0x9D};
+    case '[': return {0x1C};
+    case ']': return {0x9C};
+    case '=': return {0xE0, 0x50};
+    case '+': return {0xE0, 0xD0};
+    }
     if (c == '<' || c == '>') {
         uint8_t k = c == '<' ? 0x4A : 0x4E;
         for (uint8_t b : {(uint8_t)0x1D, (uint8_t)0x38, k, (uint8_t)(k | 0x80), (uint8_t)0xB8, (uint8_t)0x9D}) v.push_back(b);
@@ -328,6 +368,9 @@ int main(int argc, char **argv) {
     SdCard sd;
     if (sd_path && !sd.load(sd_path)) { fprintf(stderr, "can't read %s\n", sd_path); return 1; }
 
+    double out_from = 1e9, out_to = 1e9;
+    if (const char *e = getenv("SDOUT")) sscanf(e, "%lf,%lf", &out_from, &out_to);
+
     std::vector<uint8_t> sram(512 * 1024);
     srand(12345);
     for (auto &b : sram) b = rand();
@@ -362,6 +405,7 @@ int main(int argc, char **argv) {
         top->sram_din = (!top->sram_oe_n && top->sram_we_n) ? sram[a] : 0xFF;
         if (rise25) {
             long c = t / 4;
+            if (c % 25000 == 0) sd.remove(c / 25000 >= out_from && c / 25000 < out_to);
             sd.step(top->sd_cs_n, top->sd_sclk, top->sd_mosi);
             if (top->led != led_last) { led_last = top->led; ++led_n; led_at = c; }
             top->sd_miso = sd.miso;

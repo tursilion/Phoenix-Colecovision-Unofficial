@@ -1,29 +1,45 @@
 ; ---------------------------------------------------------------------------
-; Phoenix PC/XT BIOS: floppy drive A: from disk image files (F000:8000-BFFF)
+; Phoenix PC/XT BIOS: the disk menu, and floppy drive A: from disk image files
+; (F000:8000-9FFF)
 ;
-; *.IMG / *.IMA files in the SD card's root folder whose size is a floppy
-; size (160K, 180K, 320K, 360K, 720K, 1.2M, 1.44M, 1.68M, 2.88M) are floppy
-; images.  At boot the BIOS lists them; a key inserts one (and the PC boots
-; from it), Enter or 5 seconds boot from the hard disk with drive A: empty.
-; Ctrl+Alt+F12 (or Select on the SNES pad, * on the ColecoVision keypad)
-; changes the disk at any time: the hardware raises an NMI, and the NMI
-; handler shows a menu in the text modes, or puts in the next image (one
-; beep; two beeps = drive empty) in the graphics modes.  Being an NMI, it
-; works even when a program has its own keyboard handler.  The change takes
-; effect at the next INT 13h call for drive A:, and INT 13h AH=16h reports
-; it.  F5 in the menu reads the card's folder again (a card taken out to
-; add images and put back).
+; The menu comes up at power-on and with Ctrl+Alt+F12 (or Select on the SNES
+; pad, * on the ColecoVision keypad).  It lists a folder of the SD card: the
+; folders in it and the *.IMG / *.IMA files, which are floppy images if their
+; size is a floppy's (160K, 180K, 320K, 360K, 720K, 1.2M, 1.44M, 1.68M,
+; 2.88M), else hard disk images.  It starts in the folder PCXT, or in the
+; root.  The hard disk can only be chosen at power-on; without a choice it is
+; the first one in that folder, and the PC starts after 5 seconds.
+;
+; Later the menu is an NMI, so it works even when a program has its own
+; keyboard handler.  It shows in the text modes; in the graphics modes the
+; next floppy image of the folder goes in (one beep; two beeps = drive empty).
+; The change takes effect at the next INT 13h call for drive A:, and INT 13h
+; AH=16h reports it.  F5 in the menu reads the card again (a card taken out
+; to add images and put back).
 ;
 ; Copyright (C) 2026, GPLv3 like the rest of the core.
 ; ---------------------------------------------------------------------------
 
-FS_MAXIMG       equ     40
-fs_img          db      FS_MAXIMG*20 dup (0)  ; 11 name, 4 cluster, 4 size, 1 pad
+; An entry: 11 name, 4 first cluster, 4 size, 1 type
+E_CLUS          equ     11
+E_SIZE          equ     15
+E_TYPE          equ     19
+T_DIR           equ     0
+T_HD            equ     1
+T_FD            equ     2
+T_PAGE          equ     3
+PATHLEN         equ     64
 
-FD_MAX          equ     35              ; keys 1-9, A-Z
-fd_n            db      0               ; floppy images
-fd_cur          db      0ffh            ; image in the drive, 0FFh = none
-fd_pend         db      0feh            ; image to put in at the next INT 13h
+; BIOS RAM F000:A000-BFFF
+FSBUF           equ     0fa00h          ; sector buffer, A000-A1FF
+fs_list         equ     0a200h          ; the folder's entries, sorted
+FS_MAX          equ     160
+fd_save         equ     fs_list + FS_MAX*20 ; the screen under the menu, 4000 bytes
+nmi_stack       equ     0c000h          ; (480 bytes below)
+
+
+fd_cur          db      0               ; a disk is in the drive
+fd_pend         db      0               ; at the next INT 13h: 1 = put fd_new in, 2 = eject
 fd_chg          db      0               ; disk changed since INT 13h AH=16h
 fd_stat         db      0               ; last status
 fd_base         dd      0               ; first card sector of the image
@@ -32,12 +48,33 @@ fd_cyls         db      80
 fd_heads        db      2
 fd_spt          db      18
 fd_type         db      4
-fd_list         db      FD_MAX*18 dup (0)   ; 11 name, 4 card sector, 2 sectors, 1 pad
-fd_save         dw      25*80 dup (0)       ; the screen under the menu
-fd_quiet        db      0               ; no messages (rescan from the menu)
-sd_busy         db      0               ; in an SD transfer (sdread/sdwrite)
-fd_oldname      db      11 dup (0)
-fd_note         dw      0               ; message for the menu's title row
+fd_new          db      20 dup (0)      ; the image in the drive, or about to go in
+fd_newbase      dd      0
+fd_path         db      PATHLEN dup (0) ; its folder
+sd_busy         db      0               ; in an SD transfer (sdx)
+
+nmi_in          db      0
+nmi_ax          dw      0
+nmi_sp          dw      0
+nmi_ss          dw      0
+
+m_boot          db      0               ; the menu at power-on
+m_cols          db      80
+m_page          dw      0               ; the video page's offset
+m_attr          db      0
+m_end           dw      0               ; end of the row that is written
+m_sel           db      0               ; the entry chosen; M_FIXED and up: files
+m_top           db      0               ; the first one shown
+m_time          dw      0               ; 15ms until the PC starts, 0 = it doesn't
+m_crtc          db      0               ; the CRTC's index and cursor row
+m_curs          db      0
+m_note          dw      0               ; message
+m_crash         db      0               ; the BIOS was started, but not by a reset
+tmp_path        db      PATHLEN dup (0)
+
+M_FIXED         equ     2               ; start / go on, eject
+ML_ROW          equ     5               ; the list's first screen row
+ML_ROWS         equ     19
 
 ; diskette parameter table (INT 1Eh)
 fd_dpt          db      0dfh, 02h, 25h, 02h, 18, 1bh, 0ffh, 6ch, 0f6h, 0fh, 08h
@@ -63,20 +100,41 @@ fd_geo          dw      320
                 db      80, 2, 36, 6
                 dw      0
 
-; scan codes of A-Z (set 1)
-fd_letters      db      1eh, 30h, 2eh, 20h, 12h, 21h, 22h, 23h, 17h, 24h, 25h, 26h, 32h
-                db      31h, 18h, 19h, 10h, 13h, 1fh, 14h, 16h, 2fh, 11h, 2dh, 15h, 2ch
-
-msg_fd          db      'Floppy disk images (drive A:):', 13, 10, 0
-msg_fdkey       db      13, 10, 'Key = insert and boot from it, Enter or wait = hard disk,', 13, 10
-                db      'Space = stop the timer: ', 0
-msg_fdnone      db      'none', 13, 10, 0
-msg_fdtitle     db      ' Drive A: ', 0
-msg_fdhelp      db      ' Key = insert   0 = eject   F5 = read the SD card again   Esc = cancel', 0
-msg_fdhelp40    db      ' Key=insert 0=eject F5=reread Esc=cancel', 0
-msg_fdbusy      db      ' (SD busy)', 0
-msg_fdnocard    db      ' (no SD card)', 0
-msg_fdempty     db      '(empty)', 0
+;                        "         1         2         3         "
+m_t_c           db      ' C: ', 0
+m_t_a           db      ' A: ', 0
+m_t_folder      db      ' Folder: ', 0
+m_t_root        db      '\', 0
+m_t_none        db      '(none)', 0
+m_t_empty       db      '(empty)', 0
+m_t_mem640      db      ' 640K of memory', 0
+m_t_mem448      db      ' 448K of memory (no PAGEFILE.DAT)', 0
+m_t_time        db      ' - starts in 5s', 0
+m_t_start       db      ' [Start the PC]', 0
+m_t_goon        db      ' [Go on]', 0
+m_t_eject       db      ' [Eject A:]', 0
+m_t_dir         db      'folder', 0
+m_t_hd          db      'hard disk ', 0
+m_t_fd          db      'floppy ', 0
+m_t_help        db      ' Enter = choose  Backspace = up a folder   F5 = read the card again   Esc = end', 0
+m_t_help40      db      ' Enter  Bksp=up F5=reread card  Esc=done', 0
+msg_nocard      db      ' No SD card', 0
+msg_nofat       db      ' The card is not FAT16 or FAT32', 0
+msg_nodisk      db      ' Choose a disk image', 0
+msg_frag        db      ' Fragmented: copy the file again', 0
+msg_hdlater     db      ' C: can only change at power-on', 0
+msg_busy        db      ' The SD card is busy: try again', 0
+msg_gone        db      ' A disk image is gone', 0
+msg_putback     db      ' Put the PC', 27h, 's SD card back', 0
+msg_pgsmall     db      ' PAGEFILE.DAT is not 640K', 0
+msg_pgfrag      db      ' PAGEFILE.DAT is fragmented', 0
+msg_pgerr       db      ' PAGEFILE.DAT can', 27h, 't be written', 0
+msg_crash       db      ' The PC restarted without a reset: a program did that, or it crashed', 0
+msg_nobota      db      'The floppy in A: is not bootable', 13, 10, 0
+msg_nobotc      db      'The hard disk image is not bootable', 13, 10, 0
+msg_enter       db      'Press Enter for the disk menu', 13, 10, 0
+msg_lost        db      'The SD card can', 27h, 't be read: a part of the memory (PAGEFILE.DAT) is lost.', 13, 10
+                db      'Put the card back and press Enter to restart.', 0
 
 ; AX = sectors -> CS:BX = fd_geo entry, CF=1 if not a floppy size
 fd_findgeo proc near
@@ -94,118 +152,47 @@ fd_findgeo_x:
         ret
 fd_findgeo endp
 
-; Move the floppy images out of fs_img into fd_list (checking that they
-; are not fragmented); fs_img keeps the hard disk images (at most 9).
-fd_split proc near
+; The file CS:DI in the folder fs_path is to go into the drive.  CF=1 if it is
+; fragmented.
+fd_select proc near
         pusha
-        push    ds
-        push    es
-        push    cs
-        pop     ds
-        push    cs
-        pop     es
-        mov     byte ptr ds:[fd_n], 0
-        xor     bx, bx                  ; BL = entry, BH = hard disk images
-fd_split1:
-        cmp     bl, ds:[fs_nimg]
-        jb      short fd_split1a
-        jmp     fd_split_x
-fd_split1a:
-        mov     al, 20
-        mul     bl
-        mov     si, ax
-        add     si, offset fs_img
-        ; size in sectors, if it is a whole number below 4M
-        mov     ax, [si+15]
-        test    ax, 1ffh
-        jnz     short fd_split_hd
-        mov     dx, [si+17]
-        cmp     dx, 40h
-        jae     short fd_split_hd
-        mov     cl, 9
-        shr     ax, cl
-        mov     cl, 7
-        shl     dx, cl
-        or      ax, dx
-        push    bx
-        call    fd_findgeo
-        pop     bx
-        jc      short fd_split_hd
-        ; a floppy image
-        mov     cx, ax                  ; sectors
-        cmp     byte ptr ds:[fd_n], FD_MAX
-        jae     short fd_split_next
+        mov     si, di
         call    img_check
-        jnc     short fd_split2
-        cmp     byte ptr ds:[fd_quiet], 0
-        jne     short fd_split_next
-        push    si
-        call    fs_prname
-        mov     si, offset msg_frag
-        call    prcs
-        pop     si
-        jmp     short fd_split_next
-fd_split2:
-        push    ax
-        mov     al, 18
-        mul     byte ptr ds:[fd_n]
-        mov     di, ax
-        add     di, offset fd_list
-        pop     ax
-        push    si
-        push    cx
-        mov     cx, 11
-        rep     movsb                   ; name
-        pop     cx
-        pop     si
-        stosw                           ; card sector
-        mov     ax, dx
-        stosw
-        mov     ax, cx                  ; sectors
-        stosw
-        inc     byte ptr ds:[fd_n]
-        jmp     short fd_split_next
-fd_split_hd:
-        cmp     bh, 9
-        jae     short fd_split_next
-        mov     al, 20
-        mul     bh
-        mov     di, ax
-        add     di, offset fs_img
-        mov     cx, 20
-        rep     movsb                   ; (to itself or lower)
-        inc     bh
-fd_split_next:
-        inc     bl
-        jmp     fd_split1
-fd_split_x:
-        mov     ds:[fs_nimg], bh
-        pop     es
-        pop     ds
+        jc      short fd_select_x
+        mov     word ptr cs:[fd_newbase], ax
+        mov     word ptr cs:[fd_newbase+2], dx
+        mov     di, offset fd_new
+        call    cp_ent
+        mov     si, offset fs_path
+        mov     di, offset fd_path
+        call    cp_path
+        mov     byte ptr cs:[fd_pend], 1
+        clc
+fd_select_x:
         popa
         ret
-fd_split endp
+fd_select endp
 
-; put image AL (0FFh = none) in the drive
+; do what fd_pend says
 fd_insert proc near
-        push    ax
-        push    bx
-        push    si
-        mov     cs:[fd_cur], al
+        pusha
+        mov     al, 0
+        xchg    al, cs:[fd_pend]
+        test    al, al
+        jz      short fd_insert_x
         mov     byte ptr cs:[fd_chg], 1
-        cmp     al, 0ffh
-        je      short fd_insert_x
-        mov     bl, 18
-        mul     bl
-        mov     si, ax
-        add     si, offset fd_list
-        mov     ax, cs:[si+11]
+        mov     byte ptr cs:[fd_cur], 0
+        cmp     al, 1
+        jne     short fd_insert_x
+        mov     byte ptr cs:[fd_cur], al
+        mov     ax, word ptr cs:[fd_newbase]
         mov     word ptr cs:[fd_base], ax
-        mov     ax, cs:[si+13]
+        mov     ax, word ptr cs:[fd_newbase+2]
         mov     word ptr cs:[fd_base+2], ax
-        mov     ax, cs:[si+15]
+        mov     ax, word ptr cs:[fd_new+E_SIZE]
+        mov     dx, word ptr cs:[fd_new+E_SIZE+2]
+        call    fd_sectors
         mov     cs:[fd_secs], ax
-        call    fd_findgeo
         mov     al, cs:[bx+2]
         mov     cs:[fd_cyls], al
         mov     al, cs:[bx+3]
@@ -216,68 +203,39 @@ fd_insert proc near
         mov     al, cs:[bx+5]
         mov     cs:[fd_type], al
 fd_insert_x:
-        pop     si
-        pop     bx
-        pop     ax
+        popa
         ret
 fd_insert endp
 
-; forget the last boot's disks (the BIOS variables survive a reset)
-fd_reset proc near
-        mov     byte ptr cs:[fd_n], 0
-        mov     byte ptr cs:[fd_cur], 0ffh
-        mov     byte ptr cs:[fd_pend], 0feh
-        mov     byte ptr cs:[fd_chg], 0
-        mov     byte ptr cs:[fd_stat], 0
-        mov     byte ptr cs:[fs_nimg], 0
-        mov     word ptr cs:[fs_cur], -1
-        mov     word ptr cs:[fs_cur+2], -1
+; ZF=0: a disk is in the drive, or about to be
+fd_there proc near
+        push    ax
+        mov     al, cs:[fd_pend]
+        test    al, al
+        jz      short fd_there1
+        and     al, 1
+        pop     ax
         ret
-fd_reset endp
+fd_there1:
+        cmp     byte ptr cs:[fd_cur], 0
+        pop     ax
+        ret
+fd_there endp
 
-; key label of image AL -> AL ('1'-'9', 'A'-'Z')
-fd_label proc near
-        cmp     al, 9
-        jae     short fd_label1
-        add     al, '1'
-        ret
-fd_label1:
-        add     al, 'A' - 9
-        ret
-fd_label endp
+; ============================================================ power-on ====
 
-; ASCII key AL -> image AL, CF=1 if none
-fd_keyidx proc near
-        cmp     al, '1'
-        jb      short fd_keyidx_no
-        cmp     al, '9'
-        ja      short fd_keyidx1
-        sub     al, '1'
-        jmp     short fd_keyidx_chk
-fd_keyidx1:
-        and     al, 0dfh                ; upper case
-        cmp     al, 'A'
-        jb      short fd_keyidx_no
-        cmp     al, 'Z'
-        ja      short fd_keyidx_no
-        sub     al, 'A' - 9
-fd_keyidx_chk:
-        cmp     al, cs:[fd_n]
-        jae     short fd_keyidx_no
-        clc
-        ret
-fd_keyidx_no:
-        stc
-        ret
-fd_keyidx endp
-
-; Boot: list the floppy images and let the user insert one.
-fd_bootmenu proc near
+; Find the disks and the page file, let the user choose, and set up
+; the hard disk, drive A: and the memory size.
+disks_boot proc near
         pusha
         push    ds
         push    es
-        ; drive A: and the menu even without images: F5 in the menu
-        ; finds images added later
+        ; forget the last boot's floppy (the BIOS variables survive a reset)
+        mov     byte ptr cs:[fd_cur], 0
+        mov     byte ptr cs:[fd_pend], 0
+        mov     byte ptr cs:[fd_chg], 0
+        mov     byte ptr cs:[fd_stat], 0
+        mov     byte ptr cs:[m_boot], 1
         push    40h
         pop     ds
         or      byte ptr ds:[10h], 1    ; one floppy drive
@@ -285,111 +243,240 @@ fd_bootmenu proc near
         pop     ds
         mov     word ptr ds:[1eh*4], offset fd_dpt
         mov     ds:[1eh*4+2], cs
-        mov     word ptr ds:[2*4], offset fd_nmi
-        mov     ds:[2*4+2], cs
-        cmp     byte ptr cs:[fd_n], 0
-        je      fd_bm_x
-        mov     si, offset msg_fd
-        call    prcs
-        xor     bx, bx
-fd_bm1:
-        mov     al, bl
-        call    fd_label
-        mov     ah, 0eh
-        int     10h
-        mov     ax, 0e20h
-        int     10h
-        mov     al, 18
-        mul     bl
-        mov     si, ax
-        add     si, offset fd_list
-        call    fs_prname
-        mov     cx, 2                   ; pad to 16 columns
-        mov     al, 18
-        mul     bl
-        mov     si, ax
-        add     si, offset fd_list
-fd_bm2:
-        cmp     byte ptr cs:[si+7], ' ' ; count the spaces of the name
-        jne     short fd_bm3
-        inc     cx
-        dec     si
-        cmp     cx, 9
-        jb      short fd_bm2
-fd_bm3:
-        mov     ax, 0e20h
-        int     10h
-        loop    fd_bm3
-        inc     bx
-        mov     ax, bx
-        mov     cl, 5
-        div     cl
-        test    ah, ah
-        jnz     short fd_bm4
-        mov     si, offset msg_crlf
-        call    prcs
-fd_bm4:
-        cmp     bl, cs:[fd_n]
-        jb      short fd_bm1
-        mov     si, offset msg_fdkey
-        call    prcs
-        ; forget earlier keys, then wait up to 5 seconds
-fd_bmflush:
-        mov     ah, 1
-        int     16h
-        jz      short fd_bmwait
-        xor     ah, ah
-        int     16h
-        jmp     short fd_bmflush
-fd_bmwait:
+        call    card_boot
+        cmp     byte ptr cs:[m_crash], 0
+        je      short disks_boot0
+        mov     byte ptr cs:[m_crash], 0 ; say so, and wait
+        mov     word ptr cs:[m_time], 0
+        mov     word ptr cs:[m_note], offset msg_crash
+disks_boot0:
+        cli
+        mov     byte ptr cs:[nmi_in], 1 ; (not the menu in the menu)
         push    40h
         pop     ds
-        mov     dx, ds:[6ch]
-fd_bm5:
-        mov     ah, 1
-        int     16h
-        jnz     short fd_bm6
-        mov     ax, ds:[6ch]
-        sub     ax, dx
-        cmp     ax, 91
-        jb      short fd_bm5
-        jmp     short fd_bm_none
-fd_bm6:
-        xor     ah, ah
-        int     16h
-        cmp     al, ' '                 ; Space: no timeout
-        jne     short fd_bm7
-        xor     ah, ah
-        int     16h
-        cmp     al, ' '
-        je      short fd_bm6
-fd_bm7:
-        call    fd_keyidx
-        jc      short fd_bm_none
+        call    menu
         call    fd_insert
-        mov     si, ax
-        and     si, 0ffh
-        mov     al, 18
-        mul     byte ptr cs:[fd_cur]
-        mov     si, ax
-        add     si, offset fd_list
-        call    fs_prname
+        mov     byte ptr cs:[fd_chg], 0
+        mov     byte ptr cs:[m_boot], 0
+        ; from now on the menu is an NMI
+        push    0
+        pop     ds
+        mov     word ptr ds:[2*4], offset fd_nmi
+        mov     ds:[2*4+2], cs
+        mov     byte ptr cs:[nmi_in], 0
+        sti
+        push    40h
+        pop     ds
+        call    hd_kilo
+        mov     ds:[94h], ax            ; HDSize
+        ; say what there is
+        mov     si, offset msg_mem1
+        call    prcs
+        mov     ax, 448
+        cmp     byte ptr cs:[pg_on], 0
+        je      short disks_boot1
+        mov     ax, 640
+disks_boot1:
+        mov     ds:[13h], ax
+        call    dispAX
+        mov     si, offset msg_mem2
+        call    prcs
+        mov     si, offset msg_hd
+        call    prcs
+        call    hd_kilo
+        mov     si, offset msg_none
+        test    ax, ax
+        jz      short disks_boot2
+        push    ax
+        mov     si, offset hd_path
+        mov     bx, offset hd_ent
+        call    fs_prpath
+        mov     ax, 0e20h
+        int     10h
+        pop     ax
+        shr     ax, 1
+        call    dispAX
+        mov     si, offset msg_mb
+disks_boot2:
+        call    prcs
+        mov     si, offset msg_fd
+        call    prcs
+        mov     si, offset msg_none
+        cmp     byte ptr cs:[fd_cur], 0
+        je      short disks_boot3
+        mov     si, offset fd_path
+        mov     bx, offset fd_new
+        call    fs_prpath
         mov     si, offset msg_crlf
+disks_boot3:
         call    prcs
-        jmp     short fd_bm_x
-fd_bm_none:
-        mov     si, offset msg_fdnone
-        call    prcs
-fd_bm_x:
         pop     es
         pop     ds
         popa
         ret
-fd_bootmenu endp
+disks_boot endp
+
+; Read the card at power-on: page file, the folder to start in, C:
+card_boot proc near
+        pusha
+        call    pg_off
+        mov     word ptr cs:[m_time], 0
+        mov     byte ptr cs:[pg_ent], 0
+        mov     byte ptr cs:[fd_pend], 0
+        call    card_open
+        jnc     short card_boot1
+        mov     byte ptr cs:[hd_ent], 0
+        jmp     card_boot_x
+card_boot1:
+        ; the root, then PCXT if it is there (either can have the page file)
+        call    fs_root_ls
+        mov     si, offset start_name
+        call    fs_find
+        jc      short card_boot2
+        cmp     byte ptr cs:[di+E_TYPE], T_DIR
+        jne     short card_boot2
+        call    fs_cd
+card_boot2:
+        call    pg_start
+        ; C: as before a reset, else the first in the folder
+        cmp     byte ptr cs:[hd_ent], 0
+        je      short card_boot4
+        mov     si, offset fs_path
+        mov     di, offset tmp_path
+        call    cp_path
+        mov     si, offset hd_path
+        call    fs_walk
+        jc      short card_boot3
+        mov     si, offset hd_ent
+        call    fs_find
+        jc      short card_boot3
+        cmp     byte ptr cs:[di+E_TYPE], T_HD
+        jne     short card_boot3
+        call    hd_select
+        jnc     short card_boot5
+card_boot3:
+        mov     byte ptr cs:[hd_ent], 0
+        mov     si, offset tmp_path
+        call    fs_walk
+card_boot4:
+        mov     di, fs_list
+        mov     cl, cs:[fs_n]
+        xor     ch, ch
+        jcxz    short card_boot6
+card_boot4a:
+        cmp     byte ptr cs:[di+E_TYPE], T_HD
+        jne     short card_boot4b
+        call    hd_select
+        jnc     short card_boot5
+        mov     word ptr cs:[m_note], offset msg_frag
+card_boot4b:
+        add     di, 20
+        loop    card_boot4a
+card_boot6:
+        cmp     word ptr cs:[m_note], 0
+        jne     short card_boot_x
+        mov     word ptr cs:[m_note], offset msg_nodisk
+        jmp     short card_boot_x
+card_boot5:
+        mov     word ptr cs:[m_time], 333
+card_boot_x:
+        popa
+        ret
+card_boot endp
+
+; Set up the card and find its FAT volume.  CF=1 (with a message) if that
+; fails; then the list is empty.
+card_open proc near
+        pusha
+        push    ds
+        push    es
+        mov     byte ptr cs:[fs_n], 0
+        mov     byte ptr cs:[fs_path], 0
+        mov     byte ptr cs:[m_sel], 0
+        mov     byte ptr cs:[m_top], 0
+        mov     word ptr cs:[fs_cur], -1
+        mov     word ptr cs:[fs_cur+2], -1
+        mov     word ptr cs:[m_note], offset msg_nocard
+        call    sdinit
+        cmp     ax, 1
+        jc      short card_open_x
+        mov     word ptr cs:[m_note], offset msg_nofat
+        call    fs_mount
+        jc      short card_open_x
+        mov     word ptr cs:[m_note], 0
+        clc
+card_open_x:
+        pop     es
+        pop     ds
+        popa
+        ret
+card_open endp
+
+; Read the card again while the PC runs (F5): the folder; the images in
+; the drives may have moved.
+card_again proc near
+        pusha
+        mov     si, offset fs_path
+        mov     di, offset tmp_path
+        call    cp_path
+        call    card_open
+        jc      card_again_x
+        ; C:
+        cmp     byte ptr cs:[hd_ent], 0
+        je      short card_again2
+        mov     si, offset hd_path
+        call    fs_walk
+        jc      short card_again1
+        mov     si, offset hd_ent
+        call    fs_find
+        jc      short card_again1
+        call    same_size
+        jne     short card_again1
+        call    hd_select
+        jnc     short card_again2
+card_again1:
+        mov     word ptr cs:[m_note], offset msg_gone
+card_again2:
+        ; A:
+        call    fd_there
+        jz      short card_again4
+        mov     si, offset fd_path
+        call    fs_walk
+        jc      short card_again3
+        mov     si, offset fd_new
+        call    fs_find
+        jc      short card_again3
+        cmp     byte ptr cs:[di+E_TYPE], T_FD
+        jne     short card_again3
+        call    fd_select
+        jnc     short card_again4
+card_again3:
+        mov     byte ptr cs:[fd_pend], 2
+        mov     word ptr cs:[m_note], offset msg_gone
+card_again4:
+        mov     si, offset tmp_path
+        call    fs_walk
+card_again_x:
+        popa
+        ret
+card_again endp
+
+; ZF=1 if the entries CS:SI and CS:DI have the same size
+same_size proc near
+        push    ax
+        mov     ax, word ptr cs:[si+E_SIZE]
+        cmp     ax, word ptr cs:[di+E_SIZE]
+        jne     short same_size_x
+        mov     ax, word ptr cs:[si+E_SIZE+2]
+        cmp     ax, word ptr cs:[di+E_SIZE+2]
+same_size_x:
+        pop     ax
+        ret
+same_size endp
 
 ; INT 19h: boot from A: if a disk is in it, else from the hard disk
 fd_int19:
-        cmp     byte ptr cs:[fd_cur], 0ffh
+        cmp     byte ptr cs:[fd_cur], 0
         je      short fd_boot_hd
         mov     di, 3
 fd_boot1:
@@ -407,6 +494,14 @@ fd_boot1:
         jnz     short fd_boot1
         jmp     short fd_boot_hd
 fd_boot2:
+        call    boot_ok
+        jnc     short fd_boot3
+        mov     si, offset msg_nobota
+        call    prcs
+        cmp     byte ptr cs:[hd_ent], 0
+        jne     short fd_boot_hd
+        jmp     short fd_boot_menu
+fd_boot3:
         xor     dx, dx                  ; DL = drive 0
         db      0eah
         dw      7c00h, 0
@@ -419,19 +514,96 @@ fd_boot_hd:
         mov     bx, 7c00h
         int     13h
         jc      short fd_boot_err
+        cmp     word ptr es:[7dfeh], 0aa55h
+        jne     short fd_boot_bad
+        call    boot_ok
+        jc      short fd_boot_bad
+        mov     dx, 80h
         db      0eah
         dw      7c00h, 0
 fd_boot_err:
         int     18h
+fd_boot_bad:
+        mov     si, offset msg_nobotc
+        call    prcs
+fd_boot_menu:
+        mov     si, offset msg_enter
+        call    prcs
+fd_boot_key:
+        mov     ah, 0
+        int     16h
+        cmp     al, 13
+        jne     short fd_boot_key
+
+; restart the PC on purpose, as Ctrl+Alt+Del does (see boot_why)
+restart:
+        cli
+        push    40h
+        pop     ds
+        mov     word ptr ds:[72h], 1234h
+        jmp     coldboot
+
+; Is the sector at 0:7C00 (ES = 0) a program?  CF=1 if clearly not: an empty
+; one, one filled with the same word, or a jump to nothing.  The 55AA at the
+; end is not asked for, as old games don't have it.
+boot_ok proc near
+        cld
+        mov     di, 7c00h
+        mov     ax, es:[di]
+        cmp     al, 6
+        jb      short boot_ok_x         ; (CF=1)
+        mov     cx, 8
+        repe    scasw
+        je      short boot_ok_no
+        mov     bx, 7c02h
+        cmp     al, 0ebh
+        jne     short boot_ok1
+        mov     al, ah                  ; jump short
+        cbw
+        jmp     short boot_ok2
+boot_ok1:
+        cmp     al, 0e9h
+        clc
+        jne     short boot_ok_x
+        inc     bx                      ; jump near
+        mov     ax, es:[7c01h]
+boot_ok2:
+        add     bx, ax
+        cmp     word ptr es:[bx], 1     ; CF=1 for 0
+        ret
+boot_ok_no:
+        stc
+boot_ok_x:
+        ret
+boot_ok endp
+
+; First of all at every start of the BIOS: was it a reset, or a restart on
+; purpose?  A reset (power-on, button, Ctrl+Alt+Backspace, or the keyboard
+; controller's) leaves all interrupts masked; Ctrl+Alt+Del and restart set
+; the warm boot flag.  Else a program jumped here, or ran into it.
+boot_why proc near
+        mov     byte ptr cs:[m_crash], 0
+        in      al, 21h
+        mov     ah, al
+        in      al, 0a1h
+        and     al, ah
+        inc     al
+        jz      short boot_why_x
+        push    40h
+        pop     ds
+        cmp     word ptr ds:[72h], 1234h
+        je      short boot_why_x
+        inc     byte ptr cs:[m_crash]
+boot_why_x:
+        jmp     pg_off
+boot_why endp
 
 ; INT 13h for DL < 80h (entered with the caller's flags on the stack)
 fd_int13:
         sti
         cld
         cmp     dl, 0
-        jne     short fdi_nodrv
-        cmp     byte ptr cs:[fd_n], 0
-        jne     short fdi_a
+        je      short fdi_a
 fdi_nodrv:
         cmp     ah, 15h
         jne     short fdi_nodrv1
@@ -444,14 +616,7 @@ fdi_nodrv1:
         retf    2
 fdi_a:
         ; a disk change asked for by Ctrl+Alt+F12
-        cmp     byte ptr cs:[fd_pend], 0feh
-        je      short fdi_a1
-        push    ax
-        mov     al, 0feh
-        xchg    al, cs:[fd_pend]
         call    fd_insert
-        pop     ax
-fdi_a1:
         cmp     ah, 0
         je      short fdi_ok
         cmp     ah, 1
@@ -518,7 +683,7 @@ fdi_rw:
         push    ds
         mov     bp, ax                  ; function, count
         mov     ah, 80h                 ; no disk
-        cmp     byte ptr cs:[fd_cur], 0ffh
+        cmp     byte ptr cs:[fd_cur], 0
         je      short fdi_rw_e
         mov     ah, 1
         test    al, al
@@ -638,11 +803,38 @@ fd_hot_no:
         ret
 fd_hotkey endp
 
-; NMI: change the floppy
+; NMI: the disk menu.  With a stack of its own: the program's may be in a page
+; of memory that isn't there, and the card may be out.
 fd_nmi:
+        cmp     byte ptr cs:[nmi_in], 0
+        je      short fd_nmi0
+        iret
+fd_nmi0:
+        mov     byte ptr cs:[nmi_in], 1
+        cli
+        cld
+        mov     cs:[nmi_ax], ax
+        mov     cs:[nmi_ss], ss
+        mov     cs:[nmi_sp], sp
+        mov     ax, cs
+        mov     ss, ax
+        mov     sp, nmi_stack
         pusha
         push    ds
         push    es
+        ; the pager off the card
+        mov     dx, 30ah
+        mov     al, cs:[pg_on]
+        mov     ah, 0
+        or      al, 2
+        out     dx, ax
+        mov     dx, 308h
+fd_nmi1:
+        in      ax, dx
+        test    al, 4
+        jnz     short fd_nmi1
+        test    al, 8
+        jnz     fd_nmi_lost
         push    40h
         pop     ds
         mov     al, ds:[49h]
@@ -650,43 +842,84 @@ fd_nmi:
         jbe     short fd_nmi_menu
         cmp     al, 7
         je      short fd_nmi_menu
-        ; graphics mode: the next image, then none
-        mov     al, cs:[fd_pend]
-        cmp     al, 0feh
-        jne     short fd_nmi1
-        mov     al, cs:[fd_cur]
-fd_nmi1:
-        inc     al
-        cmp     al, cs:[fd_n]
-        jb      short fd_nmi2
-        mov     al, 0ffh
-fd_nmi2:
-        mov     cs:[fd_pend], al
-        call    fd_beep
-        cmp     al, 0ffh
-        jne     short fd_nmi_keys
-        call    fd_beep
+        call    fd_next                 ; graphics mode
         jmp     short fd_nmi_keys
 fd_nmi_menu:
-        call    fd_menu
-        cmp     al, 0fdh                ; F5
-        jne     short fd_nmi_m1
-        call    fd_rescan
-        jmp     short fd_nmi_menu
-fd_nmi_m1:
-        cmp     al, 0feh
-        je      short fd_nmi_keys
-        mov     cs:[fd_pend], al
+        call    menu
 fd_nmi_keys:
         ; the menu took the Ctrl and Alt releases: they are up now
         and     byte ptr ds:[17h], not 0ch
         and     byte ptr ds:[18h], not 03h
         and     byte ptr ds:[96h], not 0ch
-fd_nmi_x:
+        mov     dx, 30ah
+        mov     al, cs:[pg_on]
+        mov     ah, 0
+        out     dx, ax
         pop     es
         pop     ds
         popa
+        mov     ss, cs:[nmi_ss]
+        mov     sp, cs:[nmi_sp]
+        mov     ax, cs:[nmi_ax]
+        mov     byte ptr cs:[nmi_in], 0
         iret
+
+        ; a page couldn't be read or saved
+fd_nmi_lost:
+        push    0
+        pop     ds
+        mov     word ptr ds:[10h*4], offset int10x
+        mov     ds:[10h*4+2], cs
+        mov     ax, 3
+        int     10h
+        mov     si, offset msg_lost
+        call    prcs
+fd_nmi_l1:
+        call    m_key
+        cmp     al, 1ch
+        jne     short fd_nmi_l1
+        jmp     restart
+
+; put in the next floppy image of the folder, after the last none
+fd_next proc near
+        cmp     byte ptr cs:[sd_busy], 0
+        jne     short fd_next_x
+        mov     di, fs_list
+        mov     cl, cs:[fs_n]
+        xor     ch, ch
+        call    fd_there
+        jz      short fd_next2
+        mov     si, offset fd_new
+        call    fs_find
+        jc      short fd_next2          ; (another folder: its first)
+        ; go on after that one
+        mov     ax, di
+        sub     ax, fs_list
+        mov     dl, 20
+        div     dl
+        sub     cl, al
+        dec     cl
+        add     di, 20
+        jmp     short fd_next3
+fd_next2:
+        mov     di, fs_list
+fd_next3:
+        jcxz    short fd_next5
+fd_next4:
+        cmp     byte ptr cs:[di+E_TYPE], T_FD
+        jne     short fd_next4a
+        call    fd_select
+        jnc     short fd_beep
+fd_next4a:
+        add     di, 20
+        loop    fd_next4
+fd_next5:
+        mov     byte ptr cs:[fd_pend], 2
+        call    fd_beep
+        jmp     short fd_beep
+fd_next_x:
+        ret
+fd_next endp
 
 ; beep for about 0.1s (interrupts may be off: timed with the refresh bit
 ; of port 61h, which toggles every 15us)
@@ -730,333 +963,564 @@ fd_wait15a:
         ret
 fd_wait15 endp
 
-; write CS:SI at ES:DI (attribute 1Fh)
-fdm_puts proc near
-        mov     ah, 1fh
-fdm_puts1:
+; ================================================================ menu ====
+
+; character AL at ES:DI, not past the end of the row
+m_ch proc near
+        cmp     di, cs:[m_end]
+        jae     short m_ch_x
+        mov     ah, cs:[m_attr]
+        stosw
+m_ch_x:
+        ret
+m_ch endp
+
+; the string CS:SI
+m_puts proc near
         lods    byte ptr cs:[si]
         test    al, al
-        jz      short fdm_puts2
-        stosw
-        jmp     short fdm_puts1
-fdm_puts2:
-        ret
-fdm_puts endp
+        jz      short m_ch_x
+        call    m_ch
+        jmp     short m_puts
+m_puts endp
 
-; write the 8.3 name at CS:SI to ES:DI
-fdm_name proc near
+; the 8.3 name at CS:SI
+m_name proc near
         push    cx
         push    si
-        mov     ah, 1fh
-        mov     cx, 8
-fdm_name1:
+        mov     cx, 11
+m_name1:
+        cmp     cx, 3
+        jne     short m_name2
+        cmp     byte ptr cs:[si], ' '
+        je      short m_name4
+        cmp     byte ptr cs:[si-8], '.' ; ".."
+        je      short m_name4
+        mov     al, '.'
+        call    m_ch
+m_name2:
         lods    byte ptr cs:[si]
         cmp     al, ' '
-        je      short fdm_name2
-        stosw
-fdm_name2:
-        loop    fdm_name1
-        mov     al, '.'
-        stosw
-        mov     cx, 3
-fdm_name3:
-        lods    byte ptr cs:[si]
-        stosw
-        loop    fdm_name3
+        je      short m_name3
+        call    m_ch
+m_name3:
+        loop    m_name1
+m_name4:
         pop     si
         pop     cx
         ret
-fdm_name endp
+m_name endp
 
-; Text mode menu.  DS = 40h, interrupts on, keyboard IRQ in service (keys
-; are read from the controller directly).  Out: AL = image, 0FFh = eject,
-; 0FEh = cancel.
-; read the SD card's folder again (F5 in the menu): the floppy list is
-; made anew; the image in the drive stays in if a file of its name is still
-; there (put in again, as it may have moved), else the drive is emptied.
-; The hard disk is left alone.  Not while an SD transfer was interrupted.
-fd_rescan proc near
-        pusha
-        push    ds
-        push    es
-        push    cs
-        pop     ds
-        push    cs
-        pop     es
-        mov     word ptr ds:[fd_note], offset msg_fdbusy
-        cmp     byte ptr ds:[sd_busy], 0
-        jne     fd_rs_x
-        ; the name of the image in the drive
-        mov     byte ptr ds:[fd_oldname], 0
-        mov     al, ds:[fd_pend]
-        cmp     al, 0feh
-        jne     short fd_rs0
-        mov     al, ds:[fd_cur]
-fd_rs0:
-        cmp     al, 0ffh
-        je      short fd_rs1
-        mov     ah, 18
-        mul     ah
-        mov     si, ax
-        add     si, offset fd_list
-        mov     di, offset fd_oldname
-        mov     cx, 11
-        rep     movsb
-fd_rs1:
-        mov     byte ptr ds:[fd_n], 0
-        mov     word ptr ds:[fd_note], offset msg_fdnocard
-        call    sdinit
+; the folder CS:SI and the name of entry CS:BX
+m_full proc near
+        call    m_puts
+        mov     al, '\'
+        call    m_ch
+        mov     si, bx
+        jmp     short m_name
+m_full endp
+
+; AX in decimal
+m_num proc near
+        push    dx
+        xor     dx, dx
+        div     word ptr cs:[ten]
         test    ax, ax
-        jz      short fd_rs_gone
-        mov     word ptr ds:[fs_cur], -1
-        mov     word ptr ds:[fs_cur+2], -1
-        mov     byte ptr ds:[fd_quiet], 1
-        call    fs_mount
-        jc      short fd_rs_gone
-        call    fd_split
-        mov     word ptr ds:[fd_note], 0
-        cmp     byte ptr ds:[fd_oldname], 0
-        je      short fd_rs_x
-        xor     bx, bx
-fd_rs2:
-        cmp     bl, ds:[fd_n]
-        jae     short fd_rs_gone
-        mov     al, 18
-        mul     bl
+        jz      short m_num1
+        call    m_num
+m_num1:
+        mov     al, dl
+        add     al, '0'
+        call    m_ch
+        pop     dx
+        ret
+m_num endp
+
+; start screen row AL: fill it with spaces, ES:DI = its first character
+m_row proc near
+        push    cx
+        mul     byte ptr cs:[m_cols]
+        shl     ax, 1
+        add     ax, cs:[m_page]
         mov     di, ax
-        add     di, offset fd_list
-        mov     si, offset fd_oldname
-        mov     cx, 11
-        repe    cmpsb
-        je      short fd_rs3
-        inc     bx
-        jmp     short fd_rs2
-fd_rs3:
-        mov     ds:[fd_cur], bl
-        mov     ds:[fd_pend], bl
-        jmp     short fd_rs_x
-fd_rs_gone:
-        cmp     byte ptr ds:[fd_oldname], 0
-        je      short fd_rs_x
-        mov     byte ptr ds:[fd_cur], 0ffh
-        mov     byte ptr ds:[fd_pend], 0ffh
-fd_rs_x:
-        mov     byte ptr ds:[fd_quiet], 0
-        pop     es
-        pop     ds
+        push    di
+        mov     cl, cs:[m_cols]
+        xor     ch, ch
+        mov     al, ' '
+        mov     ah, cs:[m_attr]
+        rep     stosw
+        mov     cs:[m_end], di
+        pop     di
+        pop     cx
+        ret
+m_row endp
+
+; draw it all.  ES = 0B800h
+m_draw proc near
+        pusha
+        mov     byte ptr cs:[m_attr], 1fh
+        ; the drives
+        mov     al, 0
+        call    m_row
+        mov     si, offset m_t_c
+        call    m_puts
+        cmp     byte ptr cs:[hd_ent], 0
+        je      short m_draw1
+        mov     si, offset hd_path
+        mov     bx, offset hd_ent
+        call    m_full
+        jmp     short m_draw2
+m_draw1:
+        mov     si, offset m_t_none
+        call    m_puts
+m_draw2:
+        mov     al, 1
+        call    m_row
+        mov     si, offset m_t_a
+        call    m_puts
+        call    fd_there
+        jz      short m_draw3
+        mov     si, offset fd_path
+        mov     bx, offset fd_new
+        call    m_full
+        jmp     short m_draw4
+m_draw3:
+        mov     si, offset m_t_empty
+        call    m_puts
+m_draw4:
+        ; the memory
+        mov     al, 2
+        call    m_row
+        mov     si, offset m_t_mem448
+        cmp     byte ptr cs:[pg_on], 0
+        je      short m_draw5
+        mov     si, offset m_t_mem640
+m_draw5:
+        call    m_puts
+        cmp     word ptr cs:[m_time], 0
+        je      short m_draw6
+        mov     si, offset m_t_time
+        call    m_puts
+m_draw6:
+        ; the message
+        mov     byte ptr cs:[m_attr], 1eh
+        mov     al, 3
+        call    m_row
+        mov     si, cs:[m_note]
+        test    si, si
+        jz      short m_draw7
+        call    m_puts
+m_draw7:
+        mov     byte ptr cs:[m_attr], 1fh
+        ; the folder
+        mov     al, 4
+        call    m_row
+        mov     si, offset m_t_folder
+        call    m_puts
+        mov     si, offset fs_path
+        cmp     byte ptr cs:[si], 0
+        jne     short m_draw8
+        mov     si, offset m_t_root
+m_draw8:
+        call    m_puts
+        ; the list
+        xor     cx, cx
+m_draw9:
+        mov     dl, cs:[m_top]
+        add     dl, cl                  ; entry
+        mov     byte ptr cs:[m_attr], 1fh
+        cmp     dl, cs:[m_sel]
+        jne     short m_draw10
+        mov     byte ptr cs:[m_attr], 70h
+m_draw10:
+        mov     al, cl
+        add     al, ML_ROW
+        call    m_row
+        call    m_entry
+        inc     cx
+        cmp     cl, ML_ROWS
+        jb      short m_draw9
+        mov     byte ptr cs:[m_attr], 1fh
+        mov     al, 24
+        call    m_row
+        mov     si, offset m_t_help
+        cmp     byte ptr cs:[m_cols], 80
+        jae     short m_draw11
+        mov     si, offset m_t_help40
+m_draw11:
+        call    m_puts
         popa
         ret
-fd_rescan endp
+m_draw endp
 
-fd_menu proc near
+; write entry DL at ES:DI
+m_entry proc near
+        push    cx
+        mov     si, offset m_t_eject
+        cmp     dl, 1
+        je      short m_entry1
+        ja      short m_entry2
+        mov     si, offset m_t_start
+        cmp     byte ptr cs:[m_boot], 0
+        jne     short m_entry1
+        mov     si, offset m_t_goon
+m_entry1:
+        call    m_puts
+        pop     cx
+        ret
+m_entry2:
+        call    m_file
+        jc      short m_entry_x
+        mov     al, ' '
+        call    m_ch
+        push    di
+        call    m_name
+        pop     di
+        add     di, 14*2
+        mov     bl, cs:[si+E_TYPE]
+        mov     ax, word ptr cs:[si+E_SIZE]
+        mov     dx, word ptr cs:[si+E_SIZE+2]
+        mov     si, offset m_t_dir
+        cmp     bl, T_DIR
+        je      short m_entry1
+        ; the size, K or M
+        mov     cl, 10
+        shr     ax, cl
+        mov     cx, dx
+        shl     cx, 6
+        or      ax, cx                  ; K, if it is below 64M
+        mov     si, offset m_t_fd
+        mov     bh, 'K'
+        cmp     bl, T_FD
+        je      short m_entry3
+        mov     si, offset m_t_hd
+        cmp     dx, 100h                ; 16M
+        jb      short m_entry3
+        mov     ax, dx
+        shr     ax, 4
+        mov     bh, 'M'
+m_entry3:
+        push    ax
+        call    m_puts
+        pop     ax
+        call    m_num
+        mov     al, bh
+        call    m_ch
+m_entry_x:
+        pop     cx
+        ret
+m_entry endp
+
+; entry DL -> CS:SI, CF=1 if there is none
+m_file proc near
+        push    ax
+        mov     al, dl
+        sub     al, M_FIXED
+        cmp     al, cs:[fs_n]
+        cmc
+        jc      short m_file_x
+        mov     ah, 20
+        mul     ah
+        add     ax, fs_list
+        mov     si, ax
+        clc
+m_file_x:
+        pop     ax
+        ret
+m_file endp
+
+; wait for a key: AL = scan code; 0 when m_time is up
+m_key proc near
         push    cx
         push    dx
-        push    ds
-        mov     bl, ds:[4ah]            ; columns (40 or 80)
-        mov     bh, 0
-        mov     bp, ds:[4eh]            ; page offset
-        push    0b800h
-        pop     es
-        ; rows: title, ceil(n / per row), help
-        mov     al, bl
-        mov     ah, 0
-        mov     cl, 16
-        div     cl
-        mov     dl, al                  ; images a row
-        mov     al, cs:[fd_n]
-        add     al, dl
-        dec     al
-        mov     ah, 0
-        div     dl
-        add     al, 2
-        cmp     al, 25
-        jbe     short fdm1
-        mov     al, 25
-fdm1:
-        mov     dh, al                  ; rows
-        ; save them
-        mul     bl
-        mov     cx, ax                  ; words
-        push    cx
+m_key0:
+        mov     dx, 1000                ; 15ms
+m_key1:
+        in      al, 64h
+        test    al, 1
+        jz      short m_key2
+        in      al, 60h
+        test    al, 80h
+        jz      short m_key_x           ; (not a release, E0, E1)
+m_key2:
+        mov     cx, 1
+        call    fd_wait15
+        dec     dx
+        jnz     short m_key1
+        cmp     word ptr cs:[m_time], 0
+        je      short m_key0
+        dec     word ptr cs:[m_time]
+        jnz     short m_key0
+        mov     al, 0
+m_key_x:
+        pop     dx
+        pop     cx
+        ret
+m_key endp
+
+; The menu.  DS = 40h, interrupts off (keys are read from the controller
+; directly), a text mode.
+menu proc near
+        pusha
         push    es
+        mov     al, ds:[4ah]            ; columns (40 or 80)
+        mov     cs:[m_cols], al
+        mov     ax, ds:[4eh]
+        mov     cs:[m_page], ax
+        ; save the screen
+        call    m_size
+        push    ds
+        mov     si, cs:[m_page]
+        push    0b800h
         pop     ds
-        mov     si, bp
         push    cs
         pop     es
-        mov     di, offset fd_save
+        mov     di, fd_save
         rep     movsw
-        push    ds
+        pop     ds
+        push    0b800h
         pop     es
-        pop     cx
-        ; clear them
-        mov     di, bp
-        mov     ax, 1f20h
-        push    cx
-        rep     stosw
-        pop     cx
-        ; title and the image in the drive
-        mov     di, bp
-        mov     si, offset msg_fdtitle
-        call    fdm_puts
-        mov     al, cs:[fd_pend]
-        cmp     al, 0feh
-        jne     short fdm2
-        mov     al, cs:[fd_cur]
-fdm2:
-        mov     si, offset msg_fdempty
-        cmp     al, 0ffh
-        je      short fdm3
-        push    dx
-        mov     ah, 18
-        mul     ah
-        pop     dx
-        mov     si, ax
-        add     si, offset fd_list
-        call    fdm_name
-        jmp     short fdm4
-fdm3:
-        call    fdm_puts
-fdm4:
-        mov     si, cs:[fd_note]
-        test    si, si
-        jz      short fdm4a
-        call    fdm_puts
-        mov     word ptr cs:[fd_note], 0
-fdm4a:
-        ; the images
-        xor     cx, cx                  ; image
-fdm5:
-        cmp     cl, cs:[fd_n]
-        jae     short fdm7
-        mov     ax, cx
-        div     dl                      ; AL = row - 1, AH = column
-        inc     al
-        cmp     al, dh
-        jae     short fdm7              ; no room
-        push    ax
-        mul     bl
-        mov     di, ax
-        pop     ax
-        mov     al, ah
-        mov     ah, 16
-        mul     ah
-        add     di, ax
-        shl     di, 1
-        add     di, bp
-        mov     al, cl
-        call    fd_label
-        mov     ah, 1fh
-        stosw
-        mov     al, ' '
-        stosw
-        push    dx
-        mov     al, 18
-        mul     cl
-        pop     dx
-        mov     si, ax
-        add     si, offset fd_list
-        call    fdm_name
-        inc     cx
-        jmp     short fdm5
-fdm7:
-        ; help on the last row
-        mov     al, dh
-        dec     al
-        mul     bl
-        shl     ax, 1
-        add     ax, bp
-        mov     di, ax
-        mov     si, offset msg_fdhelp
-        cmp     bl, 80
-        jae     short fdm7a
-        mov     si, offset msg_fdhelp40
-fdm7a:
-        call    fdm_puts
-        ; wait for a key
-fdm8:
-        in      al, 64h
-        test    al, 1
-        jz      short fdm8
-        in      al, 60h
-        test    al, 80h
-        jnz     short fdm8              ; key release, E0/E1 prefixes
+        ; the cursor off the screen
+        mov     dx, 3d4h
+        in      al, dx
+        mov     cs:[m_crtc], al
+        mov     al, 0eh
+        out     dx, al
+        inc     dx
+        in      al, dx
+        mov     cs:[m_curs], al
+        mov     al, 3fh
+        out     dx, al
+        cmp     byte ptr cs:[m_boot], 0
+        jne     short menu1
+        mov     word ptr cs:[m_note], 0
+        mov     byte ptr cs:[m_sel], 0
+        mov     byte ptr cs:[m_top], 0
+menu1:
+        call    m_draw
+        call    m_key
+        mov     word ptr cs:[m_time], 0
+        mov     word ptr cs:[m_note], 0
+        mov     bl, cs:[m_sel]
+        mov     bh, cs:[fs_n]
+        add     bh, M_FIXED - 1         ; the last entry
+        cmp     al, 0
+        je      menu_done
         cmp     al, 1                   ; Esc
-        mov     ah, 0feh
-        je      short fdm_done
-        cmp     al, 3fh                 ; F5: read the card again
-        mov     ah, 0fdh
-        je      short fdm_done
-        cmp     al, 0bh                 ; 0
-        mov     ah, 0ffh
-        je      short fdm_done
-        cmp     al, 2
-        jb      short fdm8
-        cmp     al, 0ah
-        ja      short fdm9
-        sub     al, 2                   ; 1-9
-        jmp     short fdm10
-fdm9:
-        push    cx
-        push    di
-        mov     di, offset fd_letters
-        mov     cx, 26
-fdm9a:
-        cmp     al, cs:[di]
-        je      short fdm9b
-        inc     di
-        loop    fdm9a
-        pop     di
-        pop     cx
-        jmp     short fdm8
-fdm9b:
-        mov     ax, di
-        sub     ax, offset fd_letters - 9
-        pop     di
-        pop     cx
-fdm10:
-        cmp     al, cs:[fd_n]
-        jae     short fdm8
-        mov     ah, al
-fdm_done:
+        je      menu_done
+        cmp     al, 48h                 ; up
+        je      short menu_up
+        cmp     al, 50h                 ; down
+        je      short menu_down
+        cmp     al, 49h                 ; page up
+        je      short menu_pgup
+        cmp     al, 4bh                 ; left
+        je      short menu_pgup
+        cmp     al, 51h                 ; page down
+        je      short menu_pgdn
+        cmp     al, 4dh                 ; right
+        je      short menu_pgdn
+        cmp     al, 47h                 ; Home
+        je      short menu_home
+        cmp     al, 4fh                 ; End
+        je      short menu_end
+        cmp     al, 1ch                 ; Enter
+        je      menu_enter
+        cmp     al, 39h                 ; Space
+        je      menu_enter
+        cmp     al, 0eh                 ; Backspace
+        je      menu_back
+        cmp     al, 53h                 ; Del
+        je      menu_eject
+        cmp     al, 3fh                 ; F5
+        je      menu_f5
+        jmp     menu1
+menu_up:
+        sub     bl, 1
+        jnc     short menu_sel
+menu_end:
+        mov     bl, bh
+        jmp     short menu_sel
+menu_down:
+        inc     bl
+        cmp     bl, bh
+        jbe     short menu_sel
+menu_home:
+        mov     bl, 0
+        jmp     short menu_sel
+menu_pgup:
+        sub     bl, ML_ROWS - 1
+        jnc     short menu_sel
+        jmp     short menu_home
+menu_pgdn:
+        add     bl, ML_ROWS - 1
+        cmp     bl, bh
+        jbe     short menu_sel
+        mov     bl, bh
+menu_sel:
+        mov     cs:[m_sel], bl
+        ; keep it on the screen
+        mov     al, cs:[m_top]
+        cmp     bl, al
+        jae     short menu_sel1
+        mov     al, bl
+menu_sel1:
+        mov     ah, bl
+        sub     ah, al
+        cmp     ah, ML_ROWS
+        jb      short menu_sel2
+        mov     al, bl
+        sub     al, ML_ROWS - 1
+menu_sel2:
+        mov     cs:[m_top], al
+        jmp     menu1
+
+menu_busy:
+        mov     word ptr cs:[m_note], offset msg_busy
+        jmp     menu1
+
+menu_back:
+        cmp     byte ptr cs:[sd_busy], 0
+        jne     short menu_busy
+        cmp     byte ptr cs:[fs_n], 0
+        je      short menu_back_x
+        mov     di, fs_list
+        cmp     byte ptr cs:[di], '.'
+        je      short menu_cd
+menu_back_x:
+        jmp     menu1
+menu_cd:
+        call    fs_cd
+        mov     bl, 0
+        cmp     byte ptr cs:[fs_n], 0
+        je      short menu_sel
+        mov     bl, M_FIXED
+        jmp     short menu_sel
+
+menu_eject:
+        mov     byte ptr cs:[fd_pend], 2
+        jmp     menu1
+
+menu_f5:
+        cmp     byte ptr cs:[sd_busy], 0
+        jne     short menu_busy
+        cmp     byte ptr cs:[m_boot], 0
+        je      short menu_f5a
+        call    card_boot
+        mov     word ptr cs:[m_time], 0
+        jmp     menu1
+menu_f5a:
+        call    card_again
+        jmp     menu1
+
+menu_enter:
+        cmp     bl, 1
+        jb      short menu_done
+        je      short menu_eject
+        cmp     byte ptr cs:[sd_busy], 0
+        jne     short menu_busy
+        mov     dl, bl
+        call    m_file
+        jc      short menu_back_x
+        mov     di, si
+        cmp     byte ptr cs:[di+E_TYPE], T_FD
+        jb      short menu_enter1
+        call    fd_select
+        jc      short menu_frag
+        cmp     byte ptr cs:[m_boot], 0
+        je      short menu_done
+menu_first:
+        mov     bl, 0
+        jmp     menu_sel
+menu_frag:
+        mov     word ptr cs:[m_note], offset msg_frag
+        jmp     menu1
+menu_enter1:
+        cmp     byte ptr cs:[di+E_TYPE], T_DIR
+        je      short menu_cd
+        cmp     byte ptr cs:[m_boot], 0
+        jne     short menu_enter2
+        mov     word ptr cs:[m_note], offset msg_hdlater
+        jmp     menu1
+menu_enter2:
+        call    hd_select
+        jc      short menu_frag
+        jmp     short menu_first
+
+menu_done:
+        ; not without a disk, or without the card that has the memory
+        cmp     byte ptr cs:[m_boot], 0
+        je      short menu_done1
+        cmp     byte ptr cs:[hd_ent], 0
+        jne     short menu_done1
+        call    fd_there
+        jnz     short menu_done1
+        mov     word ptr cs:[m_note], offset msg_nodisk
+        jmp     menu1
+menu_done1:
+        cmp     byte ptr cs:[pg_on], 0
+        je      short menu_leave
+        cmp     byte ptr cs:[sd_busy], 0
+        jne     short menu_leave
+        call    pg_check
+        jnc     short menu_leave
+        push    word ptr cs:[m_note]    ; taken out and put back?
+        call    sdinit
+        pop     word ptr cs:[m_note]
+        call    pg_check
+        jnc     short menu_leave
+        mov     word ptr cs:[m_note], offset msg_putback
+        jmp     menu1
+menu_leave:
         ; wait for a key release, so that the code left in the keyboard
         ; controller for the pending keyboard interrupt is a release
-        push    ax
         mov     cx, 40000               ; up to 0.6s
-fdm_rel:
+menu_rel:
         in      al, 64h
         test    al, 1
-        jz      short fdm_rel1
+        jz      short menu_rel1
         in      al, 60h
         test    al, 80h
-        jnz     short fdm_rel2
-fdm_rel1:
+        jnz     short menu_rel2
+menu_rel1:
         push    cx
         mov     cx, 1
         call    fd_wait15
         pop     cx
-        loop    fdm_rel
-fdm_rel2:
-        pop     ax
-        ; restore the screen
-        push    ax
-        mov     al, dh
-        mul     bl
-        mov     cx, ax
-        mov     di, bp
+        loop    menu_rel
+menu_rel2:
+        mov     dx, 3d5h
+        mov     al, cs:[m_curs]
+        out     dx, al
+        dec     dx
+        mov     al, cs:[m_crtc]
+        out     dx, al
+        ; the screen as it was
+        call    m_size
+        push    ds
         push    cs
         pop     ds
-        mov     si, offset fd_save
+        mov     si, fd_save
+        mov     di, ds:[m_page]
         rep     movsw
-        pop     ax
-        mov     al, ah
         pop     ds
-        pop     dx
-        pop     cx
+        pop     es
+        popa
         ret
-fd_menu endp
+menu endp
 
-; FSBUF (the FAT code's sector buffer) is BIOS RAM at F000:A000, which is
-; free of DOS also when the menu reads the card
-if ($ - fs_img) gt 2000h          ; fs_img is at F000:8000
+; CX = the screen's words
+m_size proc near
+        mov     al, 25
+        mul     byte ptr cs:[m_cols]
+        mov     cx, ax
+        ret
+m_size endp
+
+; the RAM from FSBUF on is used for tables (see pcxt_ext.inc)
+if ($ - fd_cur) gt 2000h          ; fd_cur is at F000:8000
         .err <floppy code reaches FSBUF>
+endif
+if fd_save + 4000 + 400 gt nmi_stack
+        .err <no room for the NMI stack>
 endif

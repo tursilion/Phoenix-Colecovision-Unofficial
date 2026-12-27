@@ -9,8 +9,7 @@ Status: in simulation it loads the ROMs and the disks from the SD card,
 boots DOS 3.3 (from .DSK and .PO images) and a test disk, runs CATALOG,
 and a SAVE ends up in the image file on the card; the menu works while a
 program runs, and Ctrl+Reset, 80 columns, the colours and the Mockingboard
-work.  It builds and meets timing.  **It has not been tried on hardware
-yet.**
+work.  It builds and meets timing.
 
 Based on:
 - the 65C02 (`rtl/wdc65c02`, by Jamie Blanks) and the IIe's address

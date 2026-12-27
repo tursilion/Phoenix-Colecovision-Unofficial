@@ -18,3 +18,5 @@ Because data is loaded from the SD card on demand, you may see artifacts that ra
 2026-11-01
 - added caching from SD - now supports up to 1MB Megacart and up to 2MB SGM. 480k resident.
 
+2026-12-27
+- Fix for AY muting noise channel when mixed tone channel is flat-lined

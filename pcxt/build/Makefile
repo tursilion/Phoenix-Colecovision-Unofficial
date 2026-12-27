@@ -39,6 +39,8 @@ VERILOG := \
   $(PRTL)/pcxt_phoenix.v \
   $(PRTL)/pcxt_mem.v \
   $(PRTL)/pcxt_cache.v \
+  $(PRTL)/pcxt_pager.v \
+  $(PRTL)/pcxt_sd.v \
   $(PRTL)/pcxt_video.v \
   $(PRTL)/unit186.v \
   $(PRTL)/PIC_8259.v \
