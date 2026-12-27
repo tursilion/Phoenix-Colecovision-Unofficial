@@ -73,10 +73,14 @@ after it.
 ## SID
 The SID Master 99 card's chip, a 6581 at 1MHz. Register n is at >5800 + 2n
 (write-only, in the word's high byte; it repeats every 64 bytes up to >5FFF).
-The card has no CRU bit: it is there while the last CRU access was below
->1000, so a disk access turns it off, and any CRU access of the keyboard or
-the 9901 turns it on again. The sound goes on while it is off (MAME resets
-the chip then). The filter curve and the combined
+The card has no CRU bit: it is there while the last CRU write was below
+>1000. Another card's CRU bits, such as a disk access, turn it off, and that
+resets the SID: it is silent and its registers are cleared. The next CRU
+write to the keyboard or the 9901 turns it on again, and the last value
+written to the SID is then written again, as the card's latches do. CRU reads
+(TB, STCR) change nothing. This is from the layout of the board (rev. H6); its
+own console reset line isn't connected, but the TI's search for cards resets
+the SID at every start. The filter curve and the combined
 waveforms are approximations, as in the C64 core.
 
 ## AMS memory
@@ -167,5 +171,5 @@ random calls).
   (Tursi, harmlesslion.com), used with permission
 - UberGROM and Gigacart: by Mike Brent; written after their sources
 - SID Master 99: card by Marc Hull and Jim Fetzner; the addresses were checked
-  against MAME's description of it by Michael Zapf
+  against MAME's description of it by Michael Zapf and the board's layout
 - F18A and SN76489: Matthew Hagerty

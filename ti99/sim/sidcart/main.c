@@ -9,6 +9,7 @@ typedef unsigned int u16;
 #define SID(n) (*(volatile u8 *)(0x5800 + ((n) << 1)))
 
 void cru(u16 base);
+void crurd(u16 base);
 
 static const u16 scale[8] = {4389, 4927, 5530, 5859, 6577, 7382, 8286, 8779};   /* C4-C5 */
 
@@ -127,7 +128,20 @@ int main(void)
         wait(60);
         quiet();
 
-        step("CARD NOT SELECTED: SILENCE");
+        SID(24) = 15;
+        SID(6) = 0xF0;
+        freq(0, 7382);
+        SID(4) = 0x11;
+        step("CRU READ: TONE GOES ON");
+        crurd(0x1E00);
+        wait(60);
+        step("CARD OFF: SILENCE");
+        cru(0x1E00);
+        wait(60);
+        step("CARD ON: STILL SILENCE");
+        cru(0x0024);
+        wait(60);
+        step("CARD OFF, WRITES: SILENCE");
         cru(0x1E00);
         SID(24) = 15;
         SID(6) = 0xF0;

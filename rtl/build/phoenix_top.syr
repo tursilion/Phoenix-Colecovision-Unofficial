@@ -1568,27 +1568,27 @@ WARNING:Xst:2999 - Signal 'dacrom_ar', unconnected in block 'ym2149_audio', is t
     Found 5-bit adder for signal <noise_cnt_r[4]_GND_50_o_add_175_OUT> created at line 1241.
     Found 16-bit adder for signal <env_cnt_r[15]_GND_50_o_add_189_OUT> created at line 1241.
     Found 5-bit adder for signal <shape_cnt_r[4]_GND_50_o_add_193_OUT> created at line 1241.
-    Found 14-bit adder for signal <n0641> created at line 1107.
-    Found 14-bit adder for signal <GND_50_o_GND_50_o_add_220_OUT> created at line 1107.
+    Found 14-bit adder for signal <n0641> created at line 1111.
+    Found 14-bit adder for signal <GND_50_o_GND_50_o_add_220_OUT> created at line 1111.
     Found 12-bit adder for signal <PWR_45_o_GND_50_o_add_233_OUT> created at line 1241.
     Found 12-bit adder for signal <PWR_45_o_GND_50_o_add_238_OUT> created at line 1241.
     Found 12-bit adder for signal <PWR_45_o_GND_50_o_add_243_OUT> created at line 1241.
-    Found 14-bit adder for signal <n0653> created at line 1176.
-    Found 14-bit adder for signal <sign_a_r[11]_sign_c_r[11]_add_249_OUT> created at line 1176.
-    Found 12-bit subtractor for signal <GND_50_o_GND_50_o_sub_236_OUT<11:0>> created at line 1132.
-    Found 12-bit subtractor for signal <GND_50_o_GND_50_o_sub_241_OUT<11:0>> created at line 1145.
-    Found 12-bit subtractor for signal <GND_50_o_GND_50_o_sub_246_OUT<11:0>> created at line 1153.
-    Found 4x2-bit Read Only RAM for signal <_n0974>
-    Found 8-bit 16-to-1 multiplexer for signal <reg_addr_r[3]_reg_file_ar[15][7]_wide_mux_17_OUT> created at line 518.
-    Found 12-bit comparator lessequal for signal <n0175> created at line 719
-    Found 12-bit comparator greater for signal <flatline_a_s> created at line 724
-    Found 12-bit comparator lessequal for signal <n0185> created at line 735
-    Found 12-bit comparator greater for signal <flatline_b_s> created at line 739
-    Found 12-bit comparator lessequal for signal <n0195> created at line 748
-    Found 12-bit comparator greater for signal <flatline_c_s> created at line 752
-    Found 5-bit comparator lessequal for signal <n0223> created at line 820
-    Found 5-bit comparator greater for signal <flatline_n_s> created at line 825
-    Found 16-bit comparator lessequal for signal <n0256> created at line 901
+    Found 14-bit adder for signal <n0653> created at line 1177.
+    Found 14-bit adder for signal <sign_a_r[11]_sign_c_r[11]_add_249_OUT> created at line 1177.
+    Found 12-bit subtractor for signal <GND_50_o_GND_50_o_sub_236_OUT<11:0>> created at line 1136.
+    Found 12-bit subtractor for signal <GND_50_o_GND_50_o_sub_241_OUT<11:0>> created at line 1148.
+    Found 12-bit subtractor for signal <GND_50_o_GND_50_o_sub_246_OUT<11:0>> created at line 1155.
+    Found 4x2-bit Read Only RAM for signal <_n0971>
+    Found 8-bit 16-to-1 multiplexer for signal <reg_addr_r[3]_reg_file_ar[15][7]_wide_mux_17_OUT> created at line 522.
+    Found 12-bit comparator lessequal for signal <n0175> created at line 723
+    Found 12-bit comparator greater for signal <flatline_a_s> created at line 728
+    Found 12-bit comparator lessequal for signal <n0185> created at line 739
+    Found 12-bit comparator greater for signal <flatline_b_s> created at line 743
+    Found 12-bit comparator lessequal for signal <n0195> created at line 752
+    Found 12-bit comparator greater for signal <flatline_c_s> created at line 756
+    Found 5-bit comparator lessequal for signal <n0223> created at line 824
+    Found 5-bit comparator greater for signal <flatline_n_s> created at line 829
+    Found 16-bit comparator lessequal for signal <n0256> created at line 905
     Summary:
 	inferred   2 RAM(s).
 	inferred  14 Adder/Subtractor(s).
@@ -3375,7 +3375,7 @@ The following registers are absorbed into counter <ch_c_cnt_r>: 1 register on si
 The following registers are absorbed into counter <noise_cnt_r>: 1 register on signal <noise_cnt_r>.
 The following registers are absorbed into counter <env_cnt_r>: 1 register on signal <env_cnt_r>.
 The following registers are absorbed into counter <shape_cnt_r>: 1 register on signal <shape_cnt_r>.
-INFO:Xst:3231 - The small RAM <Mram__n0974> will be implemented on LUTs in order to maximize performance and save block RAM resources. If you want to force its implementation on block, use option/constraint ram_style.
+INFO:Xst:3231 - The small RAM <Mram__n0971> will be implemented on LUTs in order to maximize performance and save block RAM resources. If you want to force its implementation on block, use option/constraint ram_style.
     -----------------------------------------------------------------------
     | ram_type           | Distributed                         |          |
     -----------------------------------------------------------------------
@@ -3684,22 +3684,22 @@ INFO:Xst:2261 - The FF/Latch <y_max_rows_r_3> in Unit <f18a_tiles> is equivalent
 INFO:Xst:2261 - The FF/Latch <y_pos_r_8> in Unit <f18a_tiles> is equivalent to the following FF/Latch, which will be removed : <y_next_r> 
 INFO:Xst:2261 - The FF/Latch <subpacket_0_43> in Unit <hdmidataencoder> is equivalent to the following 7 FFs/Latches, which will be removed : <subpacket_0_44> <subpacket_0_99> <subpacket_0_100> <subpacket_0_155> <subpacket_0_156> <subpacket_0_211> <subpacket_0_212> 
 INFO:Xst:2261 - The FF/Latch <ce_n_r> in Unit <sn76489_audio> is equivalent to the following FF/Latch, which will be removed : <wr_n_r> 
+INFO:Xst:2261 - The FF/Latch <audioLAvg_10> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_10> 
 INFO:Xst:2261 - The FF/Latch <audioLAvg_0> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_0> 
+INFO:Xst:2261 - The FF/Latch <audioLAvg_11> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_11> 
 INFO:Xst:2261 - The FF/Latch <audioLAvg_1> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_1> 
+INFO:Xst:2261 - The FF/Latch <audioLAvg_12> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_12> 
 INFO:Xst:2261 - The FF/Latch <audioLAvg_2> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_2> 
+INFO:Xst:2261 - The FF/Latch <audioLAvg_13> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_13> 
 INFO:Xst:2261 - The FF/Latch <audioLAvg_3> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_3> 
+INFO:Xst:2261 - The FF/Latch <audioLAvg_14> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_14> 
 INFO:Xst:2261 - The FF/Latch <audioLAvg_4> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_4> 
+INFO:Xst:2261 - The FF/Latch <audioLAvg_15> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_15> 
 INFO:Xst:2261 - The FF/Latch <audioLAvg_5> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_5> 
 INFO:Xst:2261 - The FF/Latch <audioLAvg_6> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_6> 
 INFO:Xst:2261 - The FF/Latch <audioLAvg_7> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_7> 
 INFO:Xst:2261 - The FF/Latch <audioLAvg_8> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_8> 
 INFO:Xst:2261 - The FF/Latch <audioLAvg_9> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_9> 
-INFO:Xst:2261 - The FF/Latch <audioLAvg_10> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_10> 
-INFO:Xst:2261 - The FF/Latch <audioLAvg_11> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_11> 
-INFO:Xst:2261 - The FF/Latch <audioLAvg_12> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_12> 
-INFO:Xst:2261 - The FF/Latch <audioLAvg_13> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_13> 
-INFO:Xst:2261 - The FF/Latch <audioLAvg_14> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_14> 
-INFO:Xst:2261 - The FF/Latch <audioLAvg_15> in Unit <hdmidataencoder> is equivalent to the following FF/Latch, which will be removed : <audioRAvg_15> 
 INFO:Xst:2261 - The FF/Latch <q_pipe_0_16> in Unit <hdmi_delay_line> is equivalent to the following FF/Latch, which will be removed : <q_pipe_0_20> 
 INFO:Xst:2261 - The FF/Latch <q_pipe_0_17> in Unit <hdmi_delay_line> is equivalent to the following FF/Latch, which will be removed : <q_pipe_0_21> 
 INFO:Xst:2261 - The FF/Latch <q_pipe_0_18> in Unit <hdmi_delay_line> is equivalent to the following FF/Latch, which will be removed : <q_pipe_0_22> 
@@ -4666,13 +4666,13 @@ clock_system/pll_base_inst/CLKOUT2|    1.250|         |         |         |
 =========================================================================
 
 
-Total REAL time to Xst completion: 38.00 secs
-Total CPU time to Xst completion: 34.92 secs
+Total REAL time to Xst completion: 50.00 secs
+Total CPU time to Xst completion: 46.36 secs
  
 --> 
 
 
-Total memory usage is 517436 kilobytes
+Total memory usage is 515440 kilobytes
 
 Number of errors   :    0 (   0 filtered)
 Number of warnings :  250 (   0 filtered)

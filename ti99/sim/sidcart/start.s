@@ -20,9 +20,18 @@ start:
         bl      @main
         jmp     .
 
-; void cru(u16 base): a CRU bit's address, only looked at
+; void cru(u16 base): a CRU bit written (0)
         .globl  cru
 cru:
+        mov     r12, r0
+        mov     r1, r12
+        sbz     0
+        mov     r0, r12
+        b       *r11
+
+; void crurd(u16 base): a CRU bit read
+        .globl  crurd
+crurd:
         mov     r12, r0
         mov     r1, r12
         tb      0

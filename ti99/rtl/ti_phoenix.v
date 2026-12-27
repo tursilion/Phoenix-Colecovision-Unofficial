@@ -436,10 +436,18 @@ end
 wire snd_sel = !ov && c_we && c_a[15:10] == 6'b100001;
 
 // The SID Master 99 ("SID Blaster").  It has no CRU bit or ROM of its own:
-// it is there while the last CRU address was below 1000 (cru_a keeps it).
+// it is there while the last CRU write was below 1000; reads don't count.
+// While it isn't, the SID is held in reset (from the board's layout, rev. H6:
+// U3 latches A3 with CRUCLK, for the decoder, the SID's RES and the LED).
+// The board's latches write the last value to the SID until the next write,
+// so that it is there again after the reset: sid_redo.
 // In Overdrive a write waits until the chip has seen the one before it (it
 // looks once a microsecond).
-wire       sid_sel = !ov && c_we && c_a[15:11] == 5'b01011 && !cru_a[11];
+reg        sid_on = 0, sid_on1 = 0, sid_on2 = 0;
+reg  [4:0] sid_la = 0;
+reg  [7:0] sid_ld = 0;
+wire       sid_redo = sid_on1 && !sid_on2;
+wire       sid_sel = !ov && c_we && c_a[15:11] == 5'b01011 && sid_on;
 
 // Speech: 9000 read, 9400 write
 wire       sp_sel = !ov && c_a[15:11] == 5'b10010 && c_a[10] == c_we;
@@ -449,6 +457,10 @@ wire       sid_tick = sid_div == 0;
 wire       sid_we = c_req && sid_sel && c_ack;
 always @(posedge clk) begin
   sid_div <= sid_div == 24 ? 5'd0 : sid_div + 1'd1;
+  if (cru_we) sid_on <= !cru_a[11];
+  sid_on1 <= sid_on;
+  sid_on2 <= sid_on1;
+  if (sid_we) begin sid_la <= c_a[5:1]; sid_ld <= c_wd[15:8]; end
   if (sid_we) sid_n <= 2;
   else if (sid_tick && sid_n != 0) sid_n <= sid_n - 1'd1;
 end
@@ -983,7 +995,8 @@ ti_sound psg
 
 wire signed [15:0] sid_pcm;
 ti_sid sid
-  ( .clk(clk), .reset(t_reset), .tick(sid_tick), .we(sid_we), .a(c_a[5:1]), .di(c_wd[15:8]), .pcm(sid_pcm) );
+  ( .clk(clk), .reset(t_reset || !sid_on1), .tick(sid_tick), .we(sid_we || sid_redo)
+  , .a(sid_redo ? sid_la : c_a[5:1]), .di(sid_redo ? sid_ld : c_wd[15:8]), .pcm(sid_pcm) );
 
 // A SID voice is as loud as a tone of the sound chip
 // Speech: straight lines between the 8kHz samples, 64 steps

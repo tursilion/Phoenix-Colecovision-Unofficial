@@ -5,3 +5,5 @@ loader/*.elf
 loader/*.bin
 loader/*.map
 loader/*.lst
+hwtest/
+

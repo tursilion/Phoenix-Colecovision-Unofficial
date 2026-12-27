@@ -146,6 +146,10 @@
 -- June 28 2020
 --   V1.0.  Release.  SoC tested.
 --
+-- December 2026
+--   A flat-lined or never set tone period no longer mutes the channel's noise
+--   in pcm14s_o.
+--
 
 
 library ieee;
@@ -1130,10 +1134,9 @@ begin
    sign_a_x <=
       -- Make a flat-level into a full-range signed value.
       level_a_env_s - x"800" when
-         -- Channel is disabled, produces a constant '1' for the channel.
-         ((ch_a_tone_en_n_s and ch_a_noise_en_n_s) or
-         -- Channel is flat-lined.
-         flatline_a_s or
+         -- No noise, and the tone is disabled or flat-lined: a constant '1' for
+         -- the channel.  Noise is heard whatever the tone's period is.
+         (((ch_a_tone_en_n_s or flatline_a_s) and ch_a_noise_en_n_s) or
          -- Channel + noise enabled, but noise is flat-lined.
          ((not ch_a_noise_en_n_s) and flatline_n_s)) = '1' else
 
@@ -1143,16 +1146,14 @@ begin
 
    sign_b_x <=
       level_b_env_s - x"800" when
-         ((ch_b_tone_en_n_s and ch_b_noise_en_n_s) or
-         flatline_b_s or
+         (((ch_b_tone_en_n_s or flatline_b_s) and ch_b_noise_en_n_s) or
          ((not ch_b_noise_en_n_s) and flatline_n_s)) = '1' else
       ("1" & (not level_b_env_s(11 downto 1))) + 1 when mix_b_s = '0' else
       ("0" &      level_b_env_s(11 downto 1));
 
    sign_c_x <=
       level_c_env_s - x"800" when
-         ((ch_c_tone_en_n_s and ch_c_noise_en_n_s) or
-         flatline_c_s or
+         (((ch_c_tone_en_n_s or flatline_c_s) and ch_c_noise_en_n_s) or
          ((not ch_c_noise_en_n_s) and flatline_n_s)) = '1' else
       ("1" & (not level_c_env_s(11 downto 1))) + 1 when mix_c_s = '0' else
       ("0" &      level_c_env_s(11 downto 1));
