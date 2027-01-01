@@ -2566,153 +2566,153 @@ L325
 	mov  *r10+, r15
 	b    *r11
 	.size	ams_pages, .-ams_pages
-LC172
+LC173
 	text 'The cartridge wasn''t read: [Reset]'
 	byte 0
-LC173
+LC174
 	text 'AMS memory: the card isn''t there'
 	byte 0
-LC181
+LC182
 	text 'Read-only: write protected'
 	byte 0
-LC182
+LC183
 	text 'Not a disk: up to 400K'
 	byte 0
-LC183
+LC184
 	text 'In too many pieces: copy it again'
 	byte 0
-LC187
+LC188
 	text 'Inverted ROMs (3, 9) are not supported'
 	byte 0
-LC188
+LC189
 	text 'GROM over 128K'
 	byte 0
-LC189
+LC190
 	text 'ROM over 512M'
 	byte 0
-LC190
+LC191
 	text 'Too big for ROMs C and D'
 	byte 0
-LC191
+LC192
 	text 'Loading...'
 	byte 0
-LC197
+LC198
 	text 'Not a cartridge ROM'
 	byte 0
-LC200
+LC201
 	text 'Loaded: [Reset] starts it'
 	byte 0
-LC201
+LC202
 	text 'Can''t read the file'
 	byte 0
-LC202
+LC203
 	text 'Loaded: ESC starts it'
 	byte 0
-LC203
+LC204
 	text 'Removed: now [Reset] or ESC'
 	byte 0
-LC204
+LC205
 	text 'No AMSPAGE.DAT (1M, in one piece)'
 	byte 0
-LC205
+LC206
 	text 'Changes at the next start or [Reset]'
 	byte 0
-LC206
+LC207
 	text 'The AMS memory is lost: [Reset]'
 	byte 0
-LC207
+LC208
 	text 'AMS memory: put the card back'
 	byte 0
-LC160
-	byte	1
 LC161
-	byte	37
+	byte	1
 LC162
-	byte	3
+	byte	37
 LC163
+	byte	3
+LC164
 	byte	8
-LC165
+LC166
 	byte	2
-LC169
-	byte	22
 LC170
+	byte	22
+LC171
 	byte	62
-LC174
-	byte	4
 LC175
-	byte	5
+	byte	4
 LC176
-	byte	-12
+	byte	5
 LC177
-	byte	12
+	byte	-12
 LC178
+	byte	12
+LC179
 	byte	-49
-LC180
+LC181
 	byte	-2
-LC184
-	byte	-5
 LC185
-	byte	-97
+	byte	-5
 LC186
+	byte	-97
+LC187
 	byte	-32
-LC192
-	byte	25
 LC193
-	byte	60
+	byte	25
 LC194
+	byte	60
+LC195
 	byte	24
-LC196
+LC197
 	byte	30
-LC199
+LC200
 	byte	31
-LC209
-	byte	17
 LC210
-	byte	-18
+	byte	17
 LC211
-	byte	18
+	byte	-18
 LC212
+	byte	18
+LC213
 	byte	-19
 	even
-LC213
+LC220
 	data	15
-LC214
+LC221
 	byte	170
-LC215
+LC222
 	byte	9
 	even
-LC216
+LC223
 	data	512
-LC217
+LC224
 	byte	255
 	even
-LC218
+LC225
 	data	8192
-LC219
+LC226
 	byte	10
-LC220
+LC227
 	byte	6
-LC221
+LC228
 	byte	7
-LC222
+LC229
 	byte	51
-LC223
+LC230
 	byte	48
-LC224
+LC231
 	byte	19
 	even
-LC225
+LC232
 	data	14650
 	even
-LC226
+LC233
 	data	21577
-LC227
+LC234
 	byte	210
-LC228
+LC235
 	byte	49
-LC229
+LC236
 	byte	14
-LC230
+LC237
 	byte	-16
 	even
 	def	menu
@@ -2745,19 +2745,19 @@ JMP_28
 	jeq  JMP_29
 	b    @L331
 JMP_29
-	cb   r13, @LC228
+	cb   r13, @LC235
 	jeq  L332
-	cb   r13, @LC227
+	cb   r13, @LC234
 	jeq  JMP_30
 	b    @L331
 JMP_30
 L332
-	cb   @>BD00, @LC199
+	cb   @>BD00, @LC200
 	jle  JMP_31
 	b    @L331
 JMP_31
 	movb @>BD04, r3
-	cb   r3, @LC229
+	cb   r3, @LC236
 	jle  JMP_32
 	b    @L331
 JMP_32
@@ -2766,7 +2766,7 @@ JMP_32
 	srl  r4, >3
 	sla  r3, >D
 	c    @cgrom+8, r4
-	jh  L514
+	jh  L516
 	c    @cgrom+8, r4
 	jeq  JMP_33
 	b    @L331
@@ -2775,13 +2775,13 @@ JMP_33
 	jh  JMP_34
 	b    @L331
 JMP_34
-L514
+L516
 	mov  @cgrom+12, r6
 	mov  @cgrom+14, r5
 	mov  r6, r3
 	soc  r5, r3
 	jne  L334
-	movb @LC165, r4
+	movb @LC166, r4
 	b    @L335
 L334
 	movb @>BD00, r4
@@ -2824,7 +2824,7 @@ L341
 	srl  r1, 8
 	mov  r7, r2
 	a    r1, r2
-	cb   r13, @LC228
+	cb   r13, @LC235
 	jne  L339
 	seto r1
 	jmp  L340
@@ -2847,7 +2847,7 @@ L340
 	movb r1, r4
 	jmp  L343
 L342
-	movb @LC162, r4
+	movb @LC163, r4
 L343
 	mov  @>7804, r3
 	clr  @>781C
@@ -2860,10 +2860,10 @@ L343
 	mov  @cart_has, @>781C
 	jmp  L335
 L331
-	movb @LC162, r4
+	movb @LC163, r4
 L335
 	movb r4, @>BD03
-	cb   r13, @LC227
+	cb   r13, @LC234
 	jne  L330
 	seto r3
 	li   r2, >80
@@ -2884,7 +2884,7 @@ L330
 	jne  L344
 	li   r2, >18
 	mov  r2, @>7808
-	movb @LC163, r12
+	movb @LC164, r12
 	li   r13, >8000
 	clr  r15
 	li   r9, sd_write
@@ -2903,7 +2903,7 @@ L345
 	a    r5, r1
 	bl   *r9
 	ai   r13, >200
-	movb @LC160, r5
+	movb @LC161, r5
 	ab   r5, r15
 	seto r6
 	ab   r6, r12
@@ -2920,7 +2920,7 @@ L347
 	bl   @ams_pages
 	mov  r1, r0
 	jne  L348
-	movb @LC160, @ams_fail
+	movb @LC161, @ams_fail
 	movb *r10, r1
 	ori  r1, >200
 	jmp  L349
@@ -2941,19 +2941,19 @@ JMP_36
 	movb r1, @started
 	bl   @clear_ram
 	li   r15, clear_pages
-	movb @LC165, r2
-	movb @LC169, r1
-	bl   *r15
-	movb @LC165, r2
+	movb @LC166, r2
 	movb @LC170, r1
+	bl   *r15
+	movb @LC166, r2
+	movb @LC171, r1
 	bl   *r15
 	bl   @remove_cart
 	bl   @dsk_init
-	c    @magic, @LC226
-	jne  L515
-	c    @magic+2, @LC225
+	c    @magic, @LC233
+	jne  L517
+	c    @magic+2, @LC232
 	jeq  L352
-L515
+L517
 	li   r2, >5449
 	mov  r2, @magic
 	li   r5, >393A
@@ -2995,14 +2995,14 @@ L355
 	mov  @>780E, r1
 	mov  @>780E, r1
 	mov  @cart_has, @>781C
-	li   r1, LC172
+	li   r1, LC173
 	bl   @message
 L356
 	movb @ams_fail, r0
-	jeq  L535
-	li   r1, LC173
+	jeq  L538
+	li   r1, LC174
 	bl   @message
-L535
+L538
 	movb @mounted, r0
 	jeq  L358
 	mov  @>7804, r1
@@ -3010,14 +3010,14 @@ L535
 	jeq  L358
 	clr  r5
 	movb r5, @mounted
-	movb @LC160, r14
+	movb @LC161, r14
 L359
 	movb r14, r1
 	li   r6, dsk_eject
 	bl   *r6
-	movb @LC160, r8
+	movb @LC161, r8
 	ab   r8, r14
-	cb   r14, @LC174
+	cb   r14, @LC175
 	jne  L359
 	clr  r1
 	movb r1, @n_order
@@ -3042,119 +3042,119 @@ L361
 	mov  @>780E, r1
 	swpb r1
 	sb   r2, r1
-	cb   r1, @LC224
+	cb   r1, @LC231
 	jle  L361
 	bl   @mount
 	bl   @show_all
 L360
 	bl   @key_get
 	movb r1, r4
-	jeq  L535
+	jeq  L538
 	movb @cursor, *r10
-	cb   r4, @LC163
+	cb   r4, @LC164
 	jne  JMP_37
 	b    @L477
 JMP_37
-	cb   r4, @LC163
+	cb   r4, @LC164
 	jh  L376
-	cb   r4, @LC174
+	cb   r4, @LC175
 	jne  JMP_38
 	b    @L366
 JMP_38
-	cb   r4, @LC174
+	cb   r4, @LC175
 	jh  L377
-	cb   r4, @LC165
+	cb   r4, @LC166
 	jne  JMP_39
 	b    @L364
 JMP_39
-	cb   r4, @LC165
+	cb   r4, @LC166
 	jle  JMP_40
 	b    @L365
 JMP_40
-	cb   r4, @LC160
+	cb   r4, @LC161
 	jeq  JMP_41
 	b    @L362
 JMP_41
-	jmp  L562
+	jmp  L565
 L377
-	cb   r4, @LC220
+	cb   r4, @LC227
 	jne  JMP_42
 	b    @L368
 JMP_42
-	cb   r4, @LC220
+	cb   r4, @LC227
 	jle  JMP_43
 	b    @L369
 JMP_43
-	b    @L536
+	b    @L539
 L376
-	cb   r4, @LC177
+	cb   r4, @LC178
 	jne  JMP_44
 	b    @L373
 JMP_44
-	cb   r4, @LC177
+	cb   r4, @LC178
 	jh  L378
-	cb   r4, @LC219
+	cb   r4, @LC226
 	jne  JMP_45
 	b    @L372
 JMP_45
-	cb   r4, @LC219
+	cb   r4, @LC226
 	jle  JMP_46
 	b    @L369
 JMP_46
-	b    @L563
+	b    @L566
 L378
-	cb   r4, @LC223
+	cb   r4, @LC230
 	jne  JMP_47
 	b    @L374
 JMP_47
-	cb   r4, @LC223
+	cb   r4, @LC230
 	jhe  JMP_48
 	b    @L362
 JMP_48
-	cb   r4, @LC222
+	cb   r4, @LC229
 	jle  JMP_49
 	b    @L362
 JMP_49
-	b    @L564
-L562
+	b    @L567
+L565
 	movb *r10, r5
 	jeq  L379
 	seto r6
 	ab   r6, r5
-	jmp  L550
+	jmp  L553
 L379
-	movb @LC174, r8
+	movb @LC175, r8
 	ab   @n_order, r8
-	b    @L552
+	b    @L555
 L364
 	movb *r10, r3
 	srl  r3, 8
 	inc  r3
-	movb @LC175, r2
+	movb @LC176, r2
 	ab   @n_order, r2
 	srl  r2, 8
 	c    r3, r2
 	jgt  L381
 	jeq  L381
 	movb *r10, r1
-	movb @LC160, r2
+	movb @LC161, r2
 	ab   r2, r1
 	movb r1, @cursor
-	b    @L548
+	b    @L551
 L381
 	clr  r5
-L550
+L553
 	movb r5, @cursor
-	b    @L548
+	b    @L551
 L365
-	cb   *r10, @LC177
-	jle  L536
+	cb   *r10, @LC178
+	jle  L539
 	movb *r10, r2
-	movb @LC176, r6
+	movb @LC177, r6
 	ab   r6, r2
-	jmp  L551
+	jmp  L554
 L366
-	movb @LC175, r4
+	movb @LC176, r4
 	ab   @n_order, r4
 	movb *r10, r3
 	srl  r3, 8
@@ -3165,41 +3165,41 @@ L366
 	jgt  L384
 	jeq  L384
 	movb *r10, r2
-	movb @LC177, r8
+	movb @LC178, r8
 	ab   r8, r2
-	jmp  L551
+	jmp  L554
 L384
 	movb r4, r2
 	seto r1
 	ab   r1, r2
-	jmp  L551
-L536
+	jmp  L554
+L539
 	clr  r2
-L551
+L554
 	movb r2, @cursor
-	b    @L548
+	b    @L551
 L368
-	movb @LC174, r5
+	movb @LC175, r5
 	ab   @n_order, r5
-	jmp  L550
+	jmp  L553
 L373
-	cb   *r10, @LC174
+	cb   *r10, @LC175
 	jle  L386
 	movb *r10, @back
 	clr  r8
-	b    @L552
+	b    @L555
 L386
 	movb @n_order, r5
 	jne  JMP_50
-	b    @L548
+	b    @L551
 JMP_50
-	movb @LC175, r3
+	movb @LC176, r3
 	ab   @top, r3
 	movb r3, @cursor
 	movb @back, r4
 	cb   r4, r3
 	jh  JMP_51
-	b    @L548
+	b    @L551
 JMP_51
 	srl  r3, 8
 	ai   r3, >B
@@ -3208,43 +3208,43 @@ JMP_51
 	c    r3, r2
 	jgt  JMP_52
 	jeq  JMP_52
-	b    @L548
+	b    @L551
 JMP_52
-	movb @LC175, r2
+	movb @LC176, r2
 	ab   r5, r2
 	cb   r4, r2
 	jl  JMP_53
-	b    @L548
+	b    @L551
 JMP_53
 	movb r4, @cursor
-	b    @L548
+	b    @L551
 L372
 	bl   @mount
-	jmp  L544
-L563
+	jmp  L547
+L566
 	movb @mounted, r0
 	jne  JMP_54
-	b    @L535
+	b    @L538
 JMP_54
 	movb @depth, r1
 	jne  JMP_55
-	b    @L535
+	b    @L538
 JMP_55
 	seto r2
 	ab   r1, r2
 	movb r2, @depth
 	bl   @read_dir
-	movb @LC175, @cursor
+	movb @LC176, @cursor
 	clr  r6
 	movb r6, @top
-L544
+L547
 	bl   @show_all
-	b    @L535
-L564
-	movb @LC178, r8
+	b    @L538
+L567
+	movb @LC179, r8
 	ab   r1, r8
 	movb r8, @drive
-	jmp  L543
+	jmp  L546
 L374
 	movb @drive, r1
 	movb r1, r2
@@ -3258,7 +3258,7 @@ L374
 	mov  r6, @>8(r10)
 	mov  @dsk(r6), r0
 	jeq  L389
-	movb @LC160, r6
+	movb @LC161, r6
 	ab   r6, r1
 	li   r8, dsk_eject
 	bl   *r8
@@ -3273,11 +3273,11 @@ L389
 	movb r2, @seat+12(r1)
 	li   r1, LC33
 	bl   @message
-L543
+L546
 	bl   @show_info
-	b    @L535
+	b    @L538
 L369
-	cb   *r10, @LC174
+	cb   *r10, @LC175
 	jh  JMP_56
 	b    @L390
 JMP_56
@@ -3295,9 +3295,9 @@ JMP_56
 	mov  r6, r14
 	ai   r14, ent
 	movb @>8(r14), r2
-	cb   r2, @LC160
+	cb   r2, @LC161
 	jh  L391
-	cb   r2, @LC160
+	cb   r2, @LC161
 	jne  L392
 	seto r1
 	ab   r1, @depth
@@ -3308,7 +3308,7 @@ L392
 	srl  r2, 8
 	ci   r2, >6
 	jgt  L393
-	movb @LC160, r2
+	movb @LC161, r2
 	ab   r3, r2
 	movb r2, @depth
 	srl  r2, >6
@@ -3325,26 +3325,26 @@ L393
 	clr  r2
 	jmp  L395
 L394
-	movb @LC175, r2
+	movb @LC176, r2
 L395
 	movb r2, @cursor
 	clr  r2
 	movb r2, @top
 	bl   @show_all
-	b    @L548
+	b    @L551
 L391
-	movb @LC180, r5
+	movb @LC181, r5
 	ab   r5, r2
-	cb   r2, @LC160
+	cb   r2, @LC161
 	jle  JMP_57
 	b    @L396
 JMP_57
 	li   r1, LC33
 	bl   @message
 	clr  r12
-	cb   @>8(r14), @LC162
+	cb   @>8(r14), @LC163
 	jne  L397
-	movb @LC160, r12
+	movb @LC161, r12
 L397
 	mov  @>4(r14), @>2(r10)
 	mov  @>6(r14), r8
@@ -3357,7 +3357,7 @@ L397
 	mov  r8, r5
 	mov  r9, r2
 	mov  r13, r3
-	movb @LC160, r1
+	movb @LC161, r1
 	ab   r15, r1
 	bl   @dsk_insert
 	movb r15, r2
@@ -3374,10 +3374,10 @@ L397
 	jmp  L398
 L400
 	movb r3, *r15+
-	movb @LC160, r6
+	movb @LC161, r6
 	ab   r6, r8
 	inc  r14
-	cb   r8, @LC161
+	cb   r8, @LC162
 	jeq  L399
 L398
 	movb @>B(r14), r3
@@ -3415,19 +3415,19 @@ L399
 	movb r6, r2
 	mov  @dsk, r0
 	jeq  L401
-	movb @LC160, r2
+	movb @LC161, r2
 L401
 	movb r2, @seat+12
 	clr  r2
 	mov  @dsk+148, r0
 	jeq  L402
-	movb @LC160, r2
+	movb @LC161, r2
 L402
 	movb r2, @seat+26
 	clr  r2
 	mov  @dsk+296, r0
 	jeq  L403
-	movb @LC160, r2
+	movb @LC161, r2
 L403
 	movb r2, @seat+40
 	movb r1, r0
@@ -3437,19 +3437,19 @@ L403
 	li   r2, LC33
 	b    @L476
 L405
-	li   r2, LC181
-	b    @L476
-L404
-	cb   r1, @LC160
-	jeq  L407
 	li   r2, LC182
 	b    @L476
-L407
+L404
+	cb   r1, @LC161
+	jeq  L407
 	li   r2, LC183
+	b    @L476
+L407
+	li   r2, LC184
 	b    @L476
 L396
 	movb *r10, r2
-	movb @LC184, r6
+	movb @LC185, r6
 	ab   r6, r2
 	srl  r2, 8
 	movb @order(r2), r2
@@ -3480,13 +3480,13 @@ L424
 	mov  @>4(r10), r5
 	c    r14, r5
 	jeq  L409
-	cb   @>8(r5), @LC174
+	cb   @>8(r5), @LC175
 	jh  JMP_58
-	b    @L545
+	b    @L548
 JMP_58
-	cb   *r9, @LC174
+	cb   *r9, @LC175
 	jh  JMP_59
-	b    @L545
+	b    @L548
 JMP_59
 	mov  r14, r3
 	ai   r3, >B
@@ -3495,24 +3495,24 @@ JMP_59
 	jmp  L411
 L415
 	movb @>FFFF(r7), r5
-	movb @LC185, r3
+	movb @LC186, r3
 	ab   r5, r3
-	cb   r3, @LC192
+	cb   r3, @LC193
 	jh  L412
-	movb @LC186, r8
+	movb @LC187, r8
 	ab   r8, r5
 L412
 	movb @>FFFF(r6), r4
-	movb @LC185, r3
+	movb @LC186, r3
 	ab   r4, r3
-	cb   r3, @LC192
+	cb   r3, @LC193
 	jh  L413
-	movb @LC186, r8
+	movb @LC187, r8
 	ab   r8, r4
 L413
 	cb   r5, r4
 	jeq  JMP_60
-	b    @L545
+	b    @L548
 JMP_60
 	mov  r6, r3
 L411
@@ -3526,42 +3526,42 @@ L411
 L414
 	mov  @>20(r10), r8
 	cb   r4, @>1(r3)
-	jne  L545
+	jne  L548
 L409
 	movb *r9, r3
-	cb   r3, @LC221
+	cb   r3, @LC228
 	jeq  L418
-	cb   r3, @LC221
+	cb   r3, @LC228
 	jh  L421
-	cb   r3, @LC220
+	cb   r3, @LC227
 	jne  L416
-	jmp  L565
+	jmp  L568
 L421
-	cb   r3, @LC215
+	cb   r3, @LC222
 	jeq  L419
-	cb   r3, @LC219
+	cb   r3, @LC226
 	jne  L416
-	jmp  L566
-L565
+	jmp  L569
+L568
 	mov  r14, r12
-	jmp  L545
+	jmp  L548
 L419
 	mov  r14, r13
-	jmp  L545
-L566
-	li   r1, LC187
-	b    @L546
+	jmp  L548
+L569
+	li   r1, LC188
+	b    @L549
 L416
 	mov  r2, r0
 	jeq  L423
-	cb   r3, @LC163
-	jne  L545
+	cb   r3, @LC164
+	jne  L548
 L423
 	mov  r14, r2
-L545
+L548
 	mov  r15, r8
 L418
-	movb @LC160, r5
+	movb @LC161, r5
 	ab   r5, r1
 	ai   r14, >32
 	ai   r9, >32
@@ -3605,50 +3605,50 @@ L431
 	li   r8, >4
 	mov  r8, @>2(r10)
 	ci   r3, >2
-	jh  L517
+	jh  L519
 	ci   r3, >2
 	jne  L434
 	mov  r4, r0
 	jeq  L434
-L517
-	li   r1, LC188
-	b    @L546
+L519
+	li   r1, LC189
+	b    @L549
 L430
 	mov  r15, @>2(r10)
 L434
 	mov  r12, r0
 	jeq  L436
-	c    @>4(r12), @LC218
-	jh  L518
-	c    @>4(r12), @LC218
+	c    @>4(r12), @LC225
+	jh  L520
+	c    @>4(r12), @LC225
 	jne  L436
 	mov  @>6(r12), r0
 	jeq  L436
-L518
-	li   r1, LC189
-	b    @L546
+L520
+	li   r1, LC190
+	b    @L549
 L436
 	mov  r13, r0
 	jeq  L438
 	mov  @>4(r12), r0
 	jne  L439
-	c    @>6(r12), @LC218
+	c    @>6(r12), @LC225
 	jh  L439
 	mov  @>4(r13), r0
 	jne  L439
-	c    @>6(r13), @LC218
+	c    @>6(r13), @LC225
 	jle  L438
 L439
-	li   r1, LC190
-	b    @L546
-L438
 	li   r1, LC191
+	b    @L549
+L438
+	li   r1, LC192
 	bl   @message
 	bl   @remove_cart
 	mov  @>2(r10), r14
 	andi r14, >10
 	jeq  L442
-	movb @LC192, r5
+	movb @LC193, r5
 	mov  @>4(r15), r3
 	mov  @>6(r15), r4
 	mov  *r15, r1
@@ -3682,7 +3682,7 @@ JMP_64
 	mov  r14, @cgrom+12
 	mov  r14, @cgrom+14
 L445
-	movb @LC193, r1
+	movb @LC194, r1
 	bl   @speech_at
 	li   r2, >17
 	mov  r2, @>7808
@@ -3704,7 +3704,7 @@ JMP_65
 	clr  @cee+12
 	clr  @cee+14
 L446
-	movb @LC194, r5
+	movb @LC195, r5
 	clr  r3
 	li   r4, >1000
 	mov  *r9, r1
@@ -3716,12 +3716,12 @@ L446
 JMP_66
 	li   r3, >8000
 L447
-	cb   *r3, @LC217
+	cb   *r3, @LC224
 	jne  L444
 	inc  r3
 	ci   r3, >9000
 	jne  L447
-	b    @L567
+	b    @L570
 L444
 	mov  r12, r0
 	jne  JMP_67
@@ -3800,9 +3800,9 @@ JMP_70
 	mov  @>2(r10), r8
 	ori  r8, >2
 	mov  r8, @>2(r10)
-	c    @>4(r12), @LC216
-	jh  L520
-	c    @>4(r12), @LC216
+	c    @>4(r12), @LC223
+	jh  L522
+	c    @>4(r12), @LC223
 	jeq  JMP_71
 	b    @L456
 JMP_71
@@ -3810,12 +3810,12 @@ JMP_71
 	jne  JMP_72
 	b    @L456
 JMP_72
-L520
+L522
 	mov  @>2(r10), r1
 	andi r1, >FFE3
 	ori  r1, >8
 	mov  r1, @>2(r10)
-	movb @LC169, r1
+	movb @LC170, r1
 	bl   @speech_at
 	li   r2, >1E
 	mov  r2, @>780A
@@ -3890,9 +3890,9 @@ L455
 	mov  r9, r2
 	inc  r2
 	swpb r2
-	movb @LC196, r1
+	movb @LC197, r1
 	bl   @clear_pages
-	movb @LC196, r5
+	movb @LC197, r5
 	mov  @>4(r12), r3
 	mov  @>6(r12), r4
 	mov  *r12, r1
@@ -3906,16 +3906,16 @@ JMP_77
 	mov  r6, @>780A
 L456
 	movb @>8(r12), r2
-	cb   r2, @LC174
+	cb   r2, @LC175
 	jeq  L462
-	cb   r2, @LC215
+	cb   r2, @LC222
 	jne  L463
 L462
-	cb   @>A000, @LC214
+	cb   @>A000, @LC221
 	jeq  L463
 	bl   @remove_cart
-	li   r1, LC197
-	b    @L546
+	li   r1, LC198
+	b    @L549
 L463
 	mov  r13, r0
 	jeq  L464
@@ -3955,7 +3955,7 @@ L468
 	jl  L469
 	jmp  L464
 L465
-	movb @LC199, r5
+	movb @LC200, r5
 	mov  *r13, r1
 	mov  @>2(r13), r2
 	bl   @load
@@ -3968,10 +3968,10 @@ L449
 	li   r2, >1
 	bl   @sd_addr
 	mov  r1, r0
-	jne  L522
+	jne  L524
 	ci   r2, >1
 	jeq  L470
-L522
+L524
 	mov  @>2(r10), r2
 	ori  r2, >20
 	mov  r2, @>2(r10)
@@ -3983,7 +3983,7 @@ L470
 	jmp  L472
 L473
 	movb r1, @cart(r2)
-	movb @LC160, r6
+	movb @LC161, r6
 	ab   r6, r4
 L472
 	movb r4, r2
@@ -4004,38 +4004,38 @@ L474
 	movb r5, @cart(r2)
 	li   r1, LC33
 	bl   @message
-	movb @LC160, @new_cart
+	movb @LC161, @new_cart
 	movb @started, r0
 	jeq  L475
-	li   r2, LC200
+	li   r2, LC201
 	jmp  L476
 L443
 	bl   @remove_cart
-	li   r1, LC201
-	jmp  L546
+	li   r1, LC202
+	jmp  L549
 L475
-	li   r2, LC202
+	li   r2, LC203
 L476
 	mov  r2, r1
-L546
+L549
 	bl   @message
 L422
 	bl   @show_info
-	b    @L548
+	b    @L551
 L390
-	cb   *r10, @LC165
+	cb   *r10, @LC166
 	jeq  L478
-	cb   *r10, @LC165
+	cb   *r10, @LC166
 	jh  L481
-	cb   *r10, @LC160
+	cb   *r10, @LC161
 	jne  L477
 	b    @L388
 L481
-	cb   *r10, @LC162
+	cb   *r10, @LC163
 	jne  JMP_79
 	b    @L479
 JMP_79
-	cb   *r10, @LC174
+	cb   *r10, @LC175
 	jeq  L480
 L477
 	movb @started, r0
@@ -4046,19 +4046,19 @@ JMP_80
 L478
 	bl   @remove_cart
 	bl   @show_info
-	li   r1, LC203
-	b    @L553
+	li   r1, LC204
+	b    @L556
 L480
 	mov  @ams_file+8, r2
 	soc  @ams_file+10, r2
 	jne  L482
-	li   r1, LC204
-	b    @L553
+	li   r1, LC205
+	b    @L556
 L482
-	movb @LC160, r2
+	movb @LC161, r2
 	ab   @ams_want, r2
 	movb r2, @ams_want
-	c    @ams_file+8, @LC213
+	c    @ams_file+8, @LC220
 	jh  L483
 	li   r3, >1
 	jmp  L485
@@ -4072,11 +4072,11 @@ L485
 	clr  r8
 	movb r8, @ams_want
 L486
-	movb @LC174, r1
+	movb @LC175, r1
 	bl   @show_row
 	cb   @ams_want, @ams_mode
 	jeq  L487
-	li   r2, LC205
+	li   r2, LC206
 	b    @L503
 L487
 	li   r2, LC33
@@ -4088,13 +4088,13 @@ L479
 	mov  r2, @>781E
 	movb *r10, r1
 	bl   @show_row
-	b    @L548
+	b    @L551
 L362
 	movb @n_order, r7
 	jne  JMP_81
-	b    @L548
+	b    @L551
 JMP_81
-	cb   *r10, @LC174
+	cb   *r10, @LC175
 	jh  L489
 	seto r5
 	ab   r7, r5
@@ -4108,11 +4108,11 @@ L491
 	jmp  L490
 L489
 	movb *r10, r5
-	movb @LC184, r6
+	movb @LC185, r6
 	ab   r6, r5
 	jmp  L491
 L495
-	movb @LC160, r1
+	movb @LC161, r1
 	ab   r1, r5
 	cb   r5, r7
 	jne  L492
@@ -4125,36 +4125,36 @@ L492
 	li   r2, >32
 	mpy  r2, r3
 	movb @ent+11(r4), r2
-	movb @LC185, r1
-	ab   r2, r1
-	cb   r1, @LC192
-	jh  L493
 	movb @LC186, r1
+	ab   r2, r1
+	cb   r1, @LC193
+	jh  L493
+	movb @LC187, r1
 	ab   r1, r2
 L493
 	cb   r2, r8
 	jne  L494
 	mov  r3, @>1A(r10)
 	mov  r4, @>1C(r10)
-	movb @LC175, r8
+	movb @LC176, r8
 	ab   r5, r8
-L552
+L555
 	movb r8, @cursor
-	b    @L548
+	b    @L551
 L494
-	movb @LC160, r1
+	movb @LC161, r1
 	ab   r1, r6
 L490
 	cb   r6, r7
 	jl  L495
 	mov  r3, @>1A(r10)
 	mov  r4, @>1C(r10)
-	b    @L548
-L568
+	b    @L551
+L571
 	li   r1, LC149
-	jmp  L553
-L540
-	cb   r13, @LC165
+	jmp  L556
+L543
+	cb   r13, @LC166
 	jne  L496
 	movb @ams_want, r0
 	jne  JMP_82
@@ -4168,43 +4168,43 @@ JMP_83
 	clr  r6
 	movb r6, @ams_want
 	b    @L497
-L569
-	c    @ams_file+8, @LC213
+L572
+	c    @ams_file+8, @LC220
 	jh  L498
-	movb @LC160, @ams_want
+	movb @LC161, @ams_want
 	jmp  L498
 L496
 	movb @ams_fail, r0
-	jeq  L547
+	jeq  L550
 	bl   @ams_pages
 	mov  r1, r0
 	jeq  L501
 	clr  r1
 	movb r1, @ams_fail
-L547
-	movb @LC160, r13
+L550
+	movb @LC161, r13
 	jmp  L498
 L501
 	mov  @ams_file+12, r2
 	soc  @ams_file+14, r2
 	jne  L502
-	li   r2, LC206
+	li   r2, LC207
 	jmp  L503
 L502
-	li   r2, LC207
+	li   r2, LC208
 L503
 	mov  r2, r1
-L553
+L556
 	bl   @message
-L548
+L551
 	clr  r13
 L498
 	movb @cursor, r15
 	cb   r15, *r10
 	jeq  L504
-	cb   r15, @LC174
+	cb   r15, @LC175
 	jle  L505
-	movb @LC184, r2
+	movb @LC185, r2
 	ab   r15, r2
 	movb @top, r3
 	cb   r2, r3
@@ -4215,7 +4215,7 @@ L498
 	c    r3, r2
 	jgt  L505
 	jeq  L505
-	movb @LC230, r2
+	movb @LC237, r2
 	ab   r15, r2
 L506
 	movb r2, @top
@@ -4230,22 +4230,30 @@ L505
 L504
 	movb r13, r0
 	jne  JMP_84
-	b    @L535
+	b    @L538
 JMP_84
-	cb   r13, @LC165
+	cb   r13, @LC166
 	jne  L507
 	movb @new_cart, r0
 	jne  L508
 	cb   @ams_want, @ams_mode
 	jne  L508
 	movb @ams_fail, r0
-	jeq  L507
+	jeq  L509
 L508
 	bl   @clear_ram
+	jmp  L509
+L510
+	mov  *r2+, r1
+	mov  r1, @>7884
+	sla  r1, >8
+	mov  r1, @>7884
+	ci   r2, pal0+32
+	jne  L510
 L507
 	bl   @key_released
 	clr  @>780C
-	movb @LC160, @started
+	movb @LC161, @started
 	movb r13, r1
 	srl  r1, 8
 	dec  r1
@@ -4258,31 +4266,51 @@ L351
 	mov  *r10+, r14
 	mov  *r10+, r15
 	b    *r11
-L567
+L570
 	clr  r5
 	movb r5, @>8000
-	movb @LC209, @>8005
-	movb @LC210, @>800D
-	movb @LC211, @>8006
-	movb @LC212, @>800E
+	movb @LC210, @>8005
+	movb @LC211, @>800D
+	movb @LC212, @>8006
+	movb @LC213, @>800E
 	b    @L444
 L387
-	movb @LC160, r13
-	jmp  L509
+	movb @LC161, r13
+	jmp  L511
 L388
-	movb @LC165, r13
-L509
+	movb @LC166, r13
+L511
 	movb @sys_ok, r0
 	jeq  JMP_85
-	b    @L540
+	b    @L543
 JMP_85
-	b    @L568
+	b    @L571
 L497
-	cb   @ams_want, @LC165
+	cb   @ams_want, @LC166
 	jeq  JMP_86
 	b    @L498
 JMP_86
-	b    @L569
+	b    @L572
+L509
+	mov  @>7882, r2
+	li   r5, >1C00
+	mov  r5, @>7886
+	li   r6, >B900
+	mov  r6, @>7886
+	mov  r5, @>7886
+	mov  r6, @>7886
+	clr  @>7886
+	li   r8, >B200
+	mov  r8, @>7886
+	clr  @>7886
+	li   r1, >B800
+	mov  r1, @>7886
+	li   r2, >C000
+	mov  r2, @>7886
+	li   r5, >AF00
+	mov  r5, @>7886
+	li   r2, pal0
+	b    @L510
 	.size	menu, .-menu
 	cseg
 away.1406
@@ -4293,6 +4321,27 @@ away.1406
 t.949
 	text ' Disk 1:'
 	byte 0
+	pseg
+	even
+	.type	pal0, @object
+	.size	pal0, 32
+pal0
+	data	0
+	data	0
+	data	707
+	data	1494
+	data	1359
+	data	1903
+	data	3412
+	data	1263
+	data	3924
+	data	3958
+	data	3523
+	data	3798
+	data	690
+	data	3164
+	data	3276
+	data	4095
 	cseg
 
 	even

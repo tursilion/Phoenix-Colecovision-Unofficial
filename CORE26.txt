@@ -48,3 +48,12 @@ SNES pad:
 - Joystick 1, A/B is fire, Start is 1, Y is 2, X is 3, L is BACK and R is REDO.
 
 Do not remove the SD card while the LED is blinking - wait for it to be steady for 2 seconds.
+
+2026-12-31 - 0103
+- [Reset] in the menu restores the default colors (the first 16 F18A palette registers)
+
+2026-12-29 - 0102
+- Fix for CRU readback, GROM and DIV timing, and tweaked some undefined behaviour to behave more like the 9918A
+
+2026-12-31 - 0103
+- Reset F18A palette when selecting RESET from the menu

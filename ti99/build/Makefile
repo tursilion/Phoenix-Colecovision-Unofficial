@@ -12,10 +12,10 @@ PART         := xc6slx16-2-csg324
 TOP          := ti_phoenix_top
 CORE_FILE    ?= CORE26.PHX
 CORE_NAME    := TI-99-4A
-CORE_ISSUE   ?= 257
+CORE_ISSUE   ?= 259
 # Placement cost table: the F18A's 100MHz paths have little slack, and
 # which tables meet timing changes with the design.
-MAP_SEED     ?= 3
+MAP_SEED     ?= 2
 
 REPO := ../..
 RTL  := $(REPO)/rtl

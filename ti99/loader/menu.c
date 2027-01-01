@@ -947,6 +947,36 @@ static void clear_ram(void)
 
 /* ------------------------------------------------------------------------ */
 
+static void vdp_reg(u8 r, u8 v)
+{
+    VDP_ADDR = (u16)v << 8;
+    VDP_ADDR = (u16)(r | 0x80) << 8;
+}
+
+/* The F18A's reset leaves its palette alone.  [Reset] is to start with the
+ * 9918A's colours: palette 0, as in ../../rtl/f18a/f18a_color.vhd.  The reset
+ * that follows locks the F18A again and clears the registers. */
+static const u16 pal0[16] = {
+    0x000, 0x000, 0x2C3, 0x5D6, 0x54F, 0x76F, 0xD54, 0x4EF,
+    0xF54, 0xF76, 0xDC3, 0xED6, 0x2B2, 0xC5C, 0xCCC, 0xFFF
+};
+
+static void palette(void)
+{
+    u8 i;
+
+    (void)VDP_STAT;                     /* the next is a first byte */
+    vdp_reg(57, 0x1C);                  /* unlock */
+    vdp_reg(57, 0x1C);
+    vdp_reg(50, 0);                     /* stop the GPU: it could write there too */
+    vdp_reg(56, 0);
+    vdp_reg(47, 0xC0);                  /* data to the palette, from 0 on */
+    for (i = 0; i < 16; ++i) {
+        VDP_DATA = pal0[i];
+        VDP_DATA = pal0[i] << 8;
+    }
+}
+
 /* From lib.s, with the TI stopped.  0: it goes on, 1: it is reset.  (Not a
  * u8: that comes back in R1's high byte with anything in the low one.) */
 u16 menu(void)
@@ -1155,6 +1185,8 @@ u16 menu(void)
     /* a new cartridge finds clear memory */
     if (go == 2 && (new_cart || ams_want != ams_mode || ams_fail))
         clear_ram();
+    if (go == 2)
+        palette();
     key_released();
     DISPLAY = 0;
     started = 1;

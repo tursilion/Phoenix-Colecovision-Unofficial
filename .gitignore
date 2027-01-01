@@ -65,3 +65,4 @@ dist/gyruss/tp84_for_phoenix/
 dist/gyruss/galaga_for_phoenix/
 *.rom
 *.sgm
+/DOCs/TI99_standalone_notes.md

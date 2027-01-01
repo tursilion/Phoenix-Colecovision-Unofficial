@@ -37,6 +37,7 @@ module tms9900
   , output reg [11:0] cru_addr = 0
   , output reg        cru_out = 0
   , output reg        cru_stb = 0       // one clock: cru_out is valid
+  , output reg        cru_rd = 0        // one clock: cru_in is taken
   , input             cru_in            // taken 3 clocks after cru_addr
 
   , input             int_req           // level 1, the only one a 4A has
@@ -223,6 +224,7 @@ module tms9900
    always @(posedge clk) begin
       owe = 0;
       cru_stb <= 0;
+      cru_rd <= 0;
       load_ack <= 0;
       rtwp_done <= 0;
 
@@ -555,6 +557,7 @@ module tms9900
         end
         CR2: begin
            if (dst ? ir[9:8] != 2'b11 : !ir[10]) cru_stb <= 1;
+           else cru_rd <= 1;
            state <= CR3;
         end
         CR3: 
@@ -617,13 +620,13 @@ module tms9900
            if (dst || sum[16]) begin
               x <= r;
               md[0] <= 1;
-              ir[4:0] <= cnt + 5'd1;               // the last one's place
-           end
+           end else
+              ir[4:0] <= ir[4:0] + 5'd1;           // 0 bits in the quotient
            cnt <= cnt + 5'd1;
            state <= DIV2;
         end
         DIV4: begin
-           owe = {2'd0, ir[4:0]};
+           owe = {1'b0, ir[4:0], 1'b0};            // two cycles for each
            wr(wreg, x, FETCH);
         end
 

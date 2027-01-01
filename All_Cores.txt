@@ -25,7 +25,7 @@ Official releases started at 0001. My unofficial releases start at 0101.
 23 - 0101 - Commodore 64 - Disk and Tape support, 6851 or 8580, NTSC or PAL - needs ROMs
 24 - 0101 - Atari 800XL - 64k - also supports 130XE and 5200. Disk and cartridge, NTSC or PAL - needs ROMs
 25 - 0101 - Vectrex - supports rotation, 64k ROMs, pseudo-analog joystick (enough for Hyperchase), requires 50hz
-26 - 0101 - TI-99/4A - F18A, 128K AMS native (1MB cached), 3 floppies up to 400k each, GROM (40k) and ROM (240k native, 32MB cached), UberGROM (120k GROM/16 bases, 512k ROM, 4k EEPROM), Gigacart (up to 512MB cached), SID Blaster, Speech - needs ROMs
+26 - 0103 - TI-99/4A - F18A, 128K AMS native (1MB cached), 3 floppies up to 400k each, GROM (40k) and ROM (240k native, 32MB cached), UberGROM (120k GROM/16 bases, 512k ROM, 4k EEPROM), Gigacart (up to 512MB cached), SID Blaster, Speech - needs ROMs
 
 The free cores are ColecoVision, A2600 (from CollectorVision), Pencil (from CollectorVision), Adam and Atari 8-bit. The others are in my paid pack.
 

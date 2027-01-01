@@ -635,7 +635,9 @@ begin
          -- that follows the input (current sprite being scanned) until latched by
          -- the 5S flag.  If the status register is being polled and 5S is reset mid
          -- frame, then the 5TH number begins following the scanned sprites again.
-         if sp_5s_ff = '0' then sp_5th_reg <= sp_5th; end if;
+         -- The frame flag latches it too, so without a 5th sprite it is the
+         -- number of the last sprite processed (the >D0, or 31).
+         if sp_5s_ff = '0' and intr_ff = '0' then sp_5th_reg <= sp_5th; end if;
 
          -- Process the I/O state.
          case io_state is

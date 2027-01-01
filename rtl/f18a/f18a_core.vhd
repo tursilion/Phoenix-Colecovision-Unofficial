@@ -485,6 +485,7 @@ begin
       satba          => satba_s,
       spgba          => spgba_s,
       gmode          => gmode_s,
+      display_on     => soft_blank_s,
    -- F18A specific
       unlocked       => unlocked_s,
       row30          => row30_s,

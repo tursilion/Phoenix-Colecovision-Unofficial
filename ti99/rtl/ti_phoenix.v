@@ -173,7 +173,7 @@ wire [15:0] c_a, c_wd;
 reg         c_ack;
 reg  [15:0] c_rd;
 wire [11:0] cru_a;
-wire        cru_d, cru_stb;
+wire        cru_d, cru_stb, cru_rd;
 wire        cru_q;
 wire        int_req;
 reg         why_call = 0, why_menu = 0, why_cold = 1, why_flash = 0, why_ams = 0;
@@ -191,7 +191,7 @@ tms9900 cpu
   ( .clk(clk), .reset(t_reset), .tick(tick), .turbo(ov || overdrive), .freeze(c_req && (hold != 0 || pg_wait || sp_wait))
   , .mem_req(c_req), .mem_we(c_we), .mem_addr(c_a), .mem_wdata(c_wd), .mem_iaq()
   , .mem_ack(c_ack), .mem_rdata(c_rd), .slow(!fast16)
-  , .cru_addr(cru_a), .cru_out(cru_d), .cru_stb(cru_stb), .cru_in(cru_q)
+  , .cru_addr(cru_a), .cru_out(cru_d), .cru_stb(cru_stb), .cru_rd(cru_rd), .cru_in(cru_q)
   , .int_req(int_req && !ov), .load_req(!ov && (why_call || why_menu || why_flash || why_ams || (ee_dirty && ee_t == 0)))
   , .load_ack(load_ack), .rtwp_done(rtwp_done)
   );
@@ -209,7 +209,7 @@ wire        cru_we = cru_stb && !ov;
 
 ti_9901 t9901
   ( .clk(clk), .reset(t_reset), .tick(tick && !ov)
-  , .bit_a(cru_a[4:0]), .we(cru_we && cru_a[11:9] == 0), .d(cru_d), .q(q9901)
+  , .bit_a(cru_a[4:0]), .we(cru_we && cru_a[11:9] == 0), .re(cru_rd && !ov && cru_a[11:9] == 0), .d(cru_d), .q(q9901)
   , .vdp_int_n(vdp_int_n), .rows(key_rows & joy_rows)
   , .col(key_col), .alpha_n(alpha_n), .int_req(int_req)
   );
@@ -516,14 +516,16 @@ always @* begin
   endcase
 end
 
-// How long the devices hold READY, measured on a 99/4A
+// How long the devices hold READY, measured on a 99/4A.  A GROM lets go at
+// an edge of its own clock (6.7 cycles), so it varies with the program: a
+// data read was 19 in one loop and 21 in TI-ACID's, 10 GROM clocks in both.
 reg  [6:0] hold_n;
 always @*
   if (snd_sel)              hold_n = 7'd28;
   else if (sp_sel)          hold_n = c_we ? 7'd64 : 7'd48;
   else if (dev == D_GROM)
     case ({c_we, c_a[1]})
-    2'b00:   hold_n = 7'd19;
+    2'b00:   hold_n = 7'd21;
     2'b01:   hold_n = 7'd13;
     2'b10:   hold_n = 7'd22;
     default: hold_n = g_2nd ? 7'd21 : 7'd15;

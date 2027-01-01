@@ -133,6 +133,8 @@ incomplete file, to be deleted.
   ESC goes on where it was. ENTER on a cartridge only loads it, so that you
   can put disks in as well; then `[Reset]` starts it (at power-on, ESC or
   `[Start]`).
+  `[Reset]` also puts the F18A's first 16 colours back to the 9918A's: its own
+  reset leaves the palette as a program set it.
   TAB jumps between the actions at the top and the files, and back to where it was.
 - **Alt-F11**: Overdrive on and off. Keys repeat at the normal rate in it in
   TI BASIC and Extended BASIC; programs that count loops themselves are fast.
@@ -154,7 +156,7 @@ for counts below 16 in older builds of it. The Makefile also checks for a bug
 that loses a function's return address.
 
 Tests: `sim/cpu` (the 9900 against Classic99's), `sim/speech`, `sim/keys`
-(the keyboard against the adapter's C code), `sim/core` (the whole core),
+(the keyboard against the adapter's C code), `sim/core` (the whole core), `sim/9901`,
 `sim/cart` (a test cartridge, `TITEST8.BIN`, also for the real board),
 `sim/pages` (the pages from the card alone, with card errors), `sim/pagecart`
 (test cartridges for them, also for the real board: ROM only, UberGROM and
@@ -163,7 +165,7 @@ Gigacart),
 (a test cartridge for it, `TISID8.BIN`, for the ears),
 `sim/amscart` (a test cartridge for the AMS, `TIAMS8.BIN`: its size, then random
 pages for ever),
-`sim/f18a` (sprites per line), `sim/dsr` (the disk DSR against TI's own, with
+`sim/f18a` (sprites per line, sprite number in the status, display off), `sim/dsr` (the disk DSR against TI's own, with
 random calls).
 
 ## Credits

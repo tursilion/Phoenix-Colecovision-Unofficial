@@ -8,7 +8,8 @@ module ti_9901
    , input             reset
    , input             tick          // 3MHz
    , input       [4:0] bit_a         // CRU bit
-   , input             we            // one clock
+   , input             we            // one clock: d is written
+   , input             re            // one clock: q is read
    , input             d
    , output reg        q
    , input             vdp_int_n     // INT2
@@ -25,6 +26,17 @@ module ti_9901
    reg  [13:0] load = 0, dec = 0, rdr = 0;
    assign      int_req = (treq && mask[3]) || (!vdp_int_n && mask[2]);
 
+   // What was last written to P0-P15 reads back.  It is in LUT RAM, so a
+   // reset takes 16 clocks: all 1 but P9 (cassette out), as in Classic99.
+   // P11 is the cassette input: always 1, writes are lost.
+   (* ram_style = "distributed" *)
+   reg         pins [0:15];
+   reg   [4:0] clr = 0;              // the pin to be reset, 16: done
+   wire        pin_we = we && bit_a[4] && bit_a[3:0] != 4'd11;
+   wire  [3:0] pin_wa = clr[4] ? bit_a[3:0] : clr[3:0];
+   always @(posedge clk)
+     if (!clr[4] || pin_we) pins[pin_wa] <= clr[4] ? d : clr[3:0] != 4'd9;
+
    reg  [13:0] nload;
    always @* begin
       nload = load;
@@ -32,7 +44,7 @@ module ti_9901
    end
 
    always @*
-     if (bit_a[4])            q = 1;
+     if (bit_a[4])            q = pins[bit_a[3:0]];
      else if (bit_a == 0)     q = mode;
      else if (mode)           q = bit_a == 15 ? int_req : rdr[bit_a[3:0] - 4'd1];
      else if (bit_a == 2)     q = vdp_int_n;
@@ -48,10 +60,18 @@ module ti_9901
          end
       end
       if (!mode) rdr <= dec;
+      if (!clr[4]) clr <= clr + 5'd1;
+
+      // Reading a pin leaves the clock mode, too
+      if (re && bit_a[4]) begin
+         mode <= 0;
+         if (mode) pre <= 0;
+      end
 
       if (we) begin
          if (bit_a[4]) begin
             mode <= 0;
+            if (mode) pre <= 0;
             case (bit_a[3:0])
               4'd2: col[0] <= d;
               4'd3: col[1] <= d;
@@ -71,6 +91,7 @@ module ti_9901
                mask <= 0;
                col <= 3'b111;
                alpha_n <= 1;
+               clr <= 0;
             end
          end else begin
             if (bit_a <= 3) mask[bit_a[1:0]] <= d;
@@ -79,7 +100,7 @@ module ti_9901
       end
       if (reset) begin
          mode <= 0; mask <= 0; treq <= 0; load <= 0; dec <= 0;
-         col <= 3'b111; alpha_n <= 1;
+         col <= 3'b111; alpha_n <= 1; clr <= 0;
       end
    end
 endmodule

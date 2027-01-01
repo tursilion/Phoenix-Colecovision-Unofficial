@@ -54,6 +54,10 @@ typedef unsigned long u32;
 #define AMS_USED    0x4000
 #define AMS_SEL     PORT(0x62)  /* W: choose a frame; +100: forget it was used */
 
+#define VDP_STAT    PORT(0x82)  /* R: the F18A, a byte in the high half */
+#define VDP_DATA    PORT(0x84)  /* W */
+#define VDP_ADDR    PORT(0x86)  /* W */
+
 #define OSD         ((u8 *)0x7000)
 #define WINDOW0     ((u8 *)0x8000)
 #define WINDOW1     ((u8 *)0xA000)

@@ -73,6 +73,7 @@ entity f18a_sprites is
       satba          : in  std_logic_vector(0 to 6);
       spgba          : in  std_logic_vector(0 to 2);
       gmode          : in  unsigned(0 to 3);
+      display_on     : in  std_logic;                 -- VR1 blank bit, '0' = display is blanked
    -- F18A specific
       unlocked       : in  std_logic;                 -- '1' when enhanced registers are unlocked
       row30          : in  std_logic;                 -- 1 when 30 rows
@@ -234,8 +235,11 @@ begin
       end if;
    end process;
 
-   -- Sprites are not allowed in text modes when the F18A is locked.
-   allowed <= '0' when ((gmode = 1 or gmode = 9) and unlocked = '0') else '1';
+   -- Sprites are not allowed in text modes when the F18A is locked.  Like the
+   -- 9918A, they are also not processed when the display is blanked, so there
+   -- are no collisions or 5th sprites then.
+   allowed <= '0' when display_on = '0' or
+      ((gmode = 1 or gmode = 9) and unlocked = '0') else '1';
 
 
    -- Sprites can specify to use the VR1 "global" size bit, or specify
@@ -401,6 +405,7 @@ begin
       if rising_edge(clk) then
       if rst_n = '0' then
          sprt_state <= st_idle;
+         spnum <= (others => '0');
       else
 
          -- Single cycle flags.
@@ -419,7 +424,8 @@ begin
 
          when st_idle =>
 
-            spnum <= (others => '0');
+            -- spnum keeps the number of the last sprite processed until the
+            -- next line starts, since the status register shows it.
             active_cnt <= (others => '0');
             sprt_5s_flag <= '0';
 
@@ -430,6 +436,7 @@ begin
                we <= '1';
             elsif sprite_start = '1' and allowed = '1' then
                sprt_state <= st_setup;
+               spnum <= (others => '0');
             end if;
 
          -- Clear the off-line buffer prior to use.  This happens while the
@@ -695,10 +702,9 @@ begin
 
          when st_next =>
 
-            -- Always increment the sprite number.
-            spnum <= spnum + 1;
-
+            -- Stop at the last sprite, don't roll over to 0.
             if spnum < 31 and sprt_5s_flag = '0' then
+               spnum <= spnum + 1;
                sprt_state <= st_setup;
             else
                sprt_state <= st_idle;
@@ -855,7 +861,18 @@ begin
    -- 9918A sprites are not processed outside of this range, and updating the 5s
    -- flag outside of this range will cause problems for programs using the 5s flag
    -- to watch for specific scan lines.
-   sprt_5th <= std_logic_vector(spnum);
+   --
+   -- The number counts up from 0 on each line as the sprites are processed, and
+   -- stops at the >D0 or at 31.  It is also limited to the tile scan lines, so
+   -- it holds in the border.  spnum doesn't change from st_setup to st_next, so
+   -- the register is up to date when sprt_5s is active.
+   process (clk) begin if rising_edge(clk) then
+      if rst_n = '0' then
+         sprt_5th <= (others => '0');
+      elsif y_margin_n = '1' then
+         sprt_5th <= std_logic_vector(spnum);
+      end if;
+   end if; end process;
    sprt_5s <= ((sprt_5s_flag or report5th_r) and y_margin_n) when sprt_state = st_next else '0';
 
 end rtl;
